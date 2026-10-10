@@ -1,0 +1,692 @@
+/* ============================================
+   THE DECISION SECTION (FAX MACHINE)
+   ============================================ */
+
+.decision-section {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  position: relative;
+  padding: 4rem 2rem 4rem 2rem;
+  /* Override .mandate-section max-width so there's no card box */
+  max-width: none;
+  width: 100%;
+}
+
+.decision-content-row {
+  display: flex;
+  justify-content: flex-end;
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  align-items: center;
+  z-index: 10;
+  padding-right: 2rem;
+}
+
+/* Left Copy Styling */
+.decision-intro {
+  margin-top: 2rem;
+  color: #a0a5b0;
+  font-size: 1.05rem;
+  line-height: 1.8;
+}
+
+.decision-intro p {
+  margin-bottom: 0.5rem;
+}
+
+.decision-separator {
+  width: 40px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.2);
+  border: none;
+  margin: 2rem 0;
+}
+
+.decision-cta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-top: 3rem;
+  padding: 1.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: transparent;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  width: 100%;
+}
+
+.decision-cta:hover {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.cta-subtitle {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: #777;
+}
+
+.cta-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  font-size: 1.1rem;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  color: #e4e7ed;
+}
+
+.cta-title svg {
+  color: #614fd9;
+  transition: transform 0.3s ease;
+}
+
+.decision-cta:hover .cta-title svg {
+  transform: translateX(5px);
+}
+
+
+/* Fax Machine Container */
+.fax-machine-container {
+  width: auto;
+  display: flex;
+  justify-content: flex-end;
+  perspective: 2000px;
+}
+
+.fax-machine {
+  position: relative;
+  width: 900px;
+  height: 450px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  transform: perspective(1500px) rotateX(10deg);
+  transform-style: preserve-3d;
+  filter: drop-shadow(0 40px 60px rgba(0, 0, 0, 0.9));
+}
+
+/* Shared Textured Plastic Class */
+.textured-plastic {
+  position: relative;
+  /* Deep matte black / charcoal gradient */
+  background: linear-gradient(180deg, #1f2124 0%, #111 40%, #080808 100%);
+}
+.textured-plastic::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  filter: url(#scratchedPlastic);
+  opacity: 0.6;
+  z-index: 1;
+  border-radius: inherit;
+}
+
+/* Back Paper Tray */
+.fax-paper-tray {
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%) rotateX(-20deg);
+  width: 520px;
+  height: 150px;
+  background: #111;
+  border-radius: 10px 10px 0 0;
+  border: 1px solid #000;
+  border-top: 2px solid rgba(255,255,255,0.2);
+  box-shadow: inset 0 20px 50px rgba(0,0,0,0.9);
+  z-index: 1;
+}
+
+.tray-lines {
+  position: absolute;
+  bottom: 20px;
+  left: 50px;
+  right: 50px;
+  height: 60px;
+  border-left: 2px solid #222;
+  border-right: 2px solid #222;
+}
+
+
+/* Main Console */
+.fax-console {
+  position: relative;
+  width: 100%;
+  height: 320px;
+  border-radius: 12px;
+  border: 1px solid #000;
+  border-top: 2px solid rgba(255,255,255,0.25);
+  box-shadow: 
+    inset 0 2px 5px rgba(255,255,255,0.1),
+    0 30px 60px rgba(0,0,0,0.9);
+  z-index: 10;
+  display: flex;
+  transform-origin: bottom center;
+  transform: rotateX(15deg);
+}
+
+
+/* 1. Left Cradle & Handset */
+.fax-cradle {
+  width: 200px;
+  height: 100%;
+  border-right: 1px solid #000;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: rgba(0,0,0,0.2);
+  box-shadow: inset -5px 0 10px rgba(0,0,0,0.5);
+  border-radius: 12px 0 0 12px;
+}
+
+.fax-handset {
+  width: 60px;
+  height: 240px;
+  border-radius: 30px;
+  border: 1px solid #000;
+  border-top: 2px solid rgba(255,255,255,0.25);
+  box-shadow: 
+    inset 2px 2px 5px rgba(255,255,255,0.1),
+    -10px 10px 15px rgba(0,0,0,0.8);
+  z-index: 20;
+  position: relative;
+  transform: rotate(-5deg);
+}
+
+.handset-ear, .handset-mouth {
+  width: 50px;
+  height: 50px;
+  background: #0a0a0a;
+  border-radius: 50%;
+  position: absolute;
+  left: 4px;
+  box-shadow: inset 0 0 10px rgba(0,0,0,1);
+  z-index: 2;
+}
+.handset-ear { top: 10px; }
+.handset-mouth { bottom: 10px; }
+.handset-grip {
+  position: absolute;
+  top: 70px;
+  left: 10px;
+  width: 40px;
+  height: 100px;
+  background: #3a3f47;
+  border-radius: 10px;
+  box-shadow: inset 0 0 10px rgba(0,0,0,0.6);
+  z-index: 2;
+}
+
+.fax-cord {
+  position: absolute;
+  bottom: -60px;
+  left: -20px;
+  z-index: 5;
+  filter: drop-shadow(5px 5px 3px rgba(0,0,0,0.5));
+}
+
+
+/* 2. Center Screen */
+.fax-center-screen {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40px;
+  position: relative;
+}
+
+.fax-lcd-screen {
+  width: 280px;
+  height: 60px;
+  background: #8aa382;
+  border: 4px solid #0a0a0a;
+  border-radius: 4px;
+  box-shadow: inset 0 5px 15px rgba(0,0,0,0.7);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 50px;
+}
+.lcd-text {
+  font-family: monospace;
+  font-size: 1.2rem;
+  color: #111;
+  text-shadow: 1px 1px 0px rgba(255,255,255,0.2);
+  letter-spacing: 2px;
+}
+
+/* The slot where paper comes out */
+.fax-center-screen::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: 20px;
+  right: 20px;
+  height: 30px;
+  background: #080808;
+  border-radius: 0 0 5px 5px;
+  border-bottom: 1px solid rgba(255,255,255,0.15);
+  box-shadow: inset 0 15px 20px rgba(0,0,0,0.9);
+  z-index: 10;
+}
+
+.fax-logo {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  color: #1a1a1a; 
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.05), 0 -1px 1px rgba(0, 0, 0, 0.8);
+  letter-spacing: 0.2em;
+  line-height: 1.2;
+  z-index: 3;
+  text-align: center;
+}
+.fax-logo span {
+  font-size: 0.6rem;
+  letter-spacing: 0.3em;
+}
+
+.fax-slogan {
+  font-size: 0.5rem;
+  color: #555;
+  letter-spacing: 0.15em;
+  text-shadow: 0 1px 1px rgba(0,0,0,0.8);
+  z-index: 3;
+  text-align: center;
+  margin-top: 10px;
+}
+
+
+/* 3. Right Control Panel */
+.fax-control-panel {
+  width: 220px;
+  height: 100%;
+  border-left: 1px solid #000;
+  padding: 30px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  background: rgba(0,0,0,0.2);
+  box-shadow: inset 5px 0 10px rgba(0,0,0,0.5);
+  border-radius: 0 12px 12px 0;
+}
+
+.number-pad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.numpad-btn {
+  background: #1a1c1e;
+  border: 1px solid #000;
+  border-top: 1px solid rgba(255,255,255,0.2);
+  border-radius: 4px;
+  padding: 8px 0;
+  color: #aaa;
+  font-weight: 600;
+  font-size: 1rem;
+  box-shadow: 2px 2px 5px rgba(0,0,0,0.5);
+  cursor: pointer;
+  transition: all 0.1s ease;
+}
+.numpad-btn:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+.action-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  align-items: center;
+}
+
+.fax-btn-wrapper {
+  padding: 2px;
+  background: #050505;
+  border-radius: 6px;
+  box-shadow: 
+    inset 0 1px 3px rgba(0,0,0,1),
+    0 1px 0 rgba(255,255,255,0.1);
+  width: 100%;
+}
+
+.fax-btn {
+  width: 100%;
+  height: 32px;
+  background: linear-gradient(180deg, #18191a 0%, #0a0a0b 100%);
+  border: 1px solid #000;
+  border-top: 1px solid rgba(255,255,255,0.1);
+  border-radius: 4px;
+  color: #777;
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.8);
+  cursor: pointer;
+  transition: all 0.1s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.fax-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 0px 1px rgba(0,0,0,0.8);
+}
+
+.btn-send {
+  background: linear-gradient(180deg, #3d5e46 0%, #1a3022 100%);
+  color: #a8ffbc;
+  border-top: 1px solid rgba(168, 255, 188, 0.8);
+  box-shadow: 
+    0 0 25px rgba(108, 255, 126, 0.6), 
+    0 0 10px rgba(108, 255, 126, 0.8),
+    inset 0 0 15px rgba(108, 255, 126, 0.4);
+}
+
+.btn-send:active {
+  box-shadow: 
+    0 0 10px rgba(108, 255, 126, 0.4), 
+    inset 0 0 10px rgba(108, 255, 126, 0.3);
+}
+
+.btn-reset {
+  background: linear-gradient(180deg, #5e3d3d 0%, #301a1a 100%);
+  color: #ffbaba;
+  border-top: 1px solid rgba(255, 186, 186, 0.8);
+  box-shadow: 
+    0 0 25px rgba(255, 71, 71, 0.6), 
+    0 0 10px rgba(255, 71, 71, 0.8),
+    inset 0 0 15px rgba(255, 71, 71, 0.4);
+}
+
+.btn-reset:active {
+  box-shadow: 
+    0 0 10px rgba(255, 71, 71, 0.4), 
+    inset 0 0 10px rgba(255, 71, 71, 0.3);
+}
+
+
+/* The Paper Protruding */
+.fax-paper-wrapper {
+  position: absolute;
+  bottom: 260px;
+  left: 50%;
+  margin-left: -270px;
+  width: 540px;
+  z-index: 2;
+  transform-origin: bottom center;
+  transform: rotateX(20deg);
+  transition: height 0.6s cubic-bezier(0.25, 1, 0.5, 1), transform 0.8s ease-in, opacity 0.8s;
+}
+
+.fax-paper-wrapper.step-0 { height: 380px; }
+.fax-paper-wrapper.step-1 { height: 480px; }
+.fax-paper-wrapper.step-2 { height: 580px; }
+.fax-paper-wrapper.step-3 { height: 720px; }
+.fax-paper-wrapper.is-sent { transform: rotateX(20deg) translateY(-900px); opacity: 0; pointer-events: none; }
+
+.fax-paper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: #e8dcc8;
+  border-radius: 2px 2px 0 0;
+  box-shadow: 
+    0 -10px 30px rgba(0,0,0,0.5),
+    inset 0 0 60px rgba(0,0,0,0.08);
+  padding: 1.8rem 2.5rem;
+  color: #333;
+  overflow: hidden;
+}
+
+.fax-paper::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  filter: url(#faxPaperTexture);
+  opacity: 0.8;
+  z-index: 1;
+}
+
+.fax-paper::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 30%, rgba(255,250,240,0.4) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.fax-paper-content {
+  position: relative;
+  z-index: 5;
+}
+
+.fax-paper-header {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(0,0,0,0.2);
+  padding-bottom: 0.5rem;
+  margin-bottom: 1rem;
+  font-size: 0.5rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: #555;
+}
+.fax-paper-left, .fax-paper-right {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.fax-paper-right {
+  text-align: right;
+}
+
+.paper-title-section {
+  text-align: center;
+  margin-bottom: 1.2rem;
+}
+
+.paper-title-section h2 {
+  font-family: var(--font-serif);
+  font-size: 1.6rem;
+  color: #111;
+  font-weight: 800;
+  margin-bottom: 0.3rem;
+  letter-spacing: -0.02em;
+}
+
+.paper-subtitle {
+  font-family: var(--font-display);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.25em;
+  color: #444;
+  border-top: 1.5px solid #111;
+  border-bottom: 1.5px solid #111;
+  padding: 0.3rem 0.8rem;
+  display: inline-block;
+}
+
+.form-field {
+  margin-bottom: 1.5rem;
+}
+
+.fade-in {
+  animation: fadeIn 0.5s ease-in forwards;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.form-field label {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  color: #333;
+  display: block;
+  margin-bottom: 0.4rem;
+}
+
+.box-group {
+  display: flex;
+  align-items: center;
+  border: 2px solid #111;
+  border-radius: 4px;
+  padding: 0.8rem 1rem;
+  background: rgba(0, 0, 0, 0.03);
+  transition: all 0.3s;
+}
+
+.box-group.active {
+  background: rgba(0, 0, 0, 0.05);
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.06);
+}
+
+.box-group.completed {
+  opacity: 0.6;
+  border-color: rgba(0,0,0,0.3);
+  background: transparent;
+}
+
+.textarea-group {
+  align-items: flex-start;
+}
+
+.input-cursor {
+  color: #333;
+  animation: blink 1s step-end infinite;
+  margin-right: 5px;
+  font-weight: 300;
+}
+
+.input-group input, .input-group textarea {
+  background: transparent;
+  border: none;
+  outline: none;
+  width: 100%;
+  font-family: inherit;
+  font-size: 1rem;
+  color: #111;
+  resize: none;
+}
+.input-group input::placeholder, .input-group textarea::placeholder {
+  color: #888;
+  font-style: italic;
+}
+
+.fax-sent-stamp {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-15deg);
+  border: 4px solid #b53b3b;
+  color: #b53b3b;
+  font-family: var(--font-display);
+  font-size: 3rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  padding: 10px 20px;
+  border-radius: 8px;
+  opacity: 0.8;
+  pointer-events: none;
+  animation: stampIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+@keyframes stampIn {
+  from { opacity: 0; transform: translate(-50%, -50%) rotate(-15deg) scale(2); }
+  to { opacity: 0.8; transform: translate(-50%, -50%) rotate(-15deg) scale(1); }
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+.fax-note {
+  position: absolute;
+  top: 60px;
+  right: -90px;
+  font-family: var(--font-handwriting);
+  font-size: 1.8rem;
+  color: #e4e7ed;
+  transform: rotate(-10deg);
+  text-shadow: 1px 1px 2px rgba(0,0,0,0.8);
+  white-space: nowrap;
+}
+
+.fax-handwritten-arrow {
+  position: absolute;
+  top: 40px;
+  left: -80px;
+  transform: rotate(20deg);
+  color: #e4e7ed;
+  filter: drop-shadow(1px 1px 2px rgba(0,0,0,0.8));
+}
+
+
+/* Footer Section */
+.decision-footer {
+  position: absolute;
+  bottom: 2rem;
+  left: 2rem;
+  right: 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  z-index: 10;
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  color: #666;
+}
+
+.footer-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.footer-list hr, .footer-center hr {
+  margin-top: 0.5rem;
+  border: none;
+  border-top: 1px solid rgba(255,255,255,0.1);
+  width: 40px;
+}
+
+.footer-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.3rem;
+}
+.footer-center hr {
+  width: 60px;
+}
+
+.footer-right {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.footer-right svg {
+  color: #555;
+}

@@ -1,0 +1,10 @@
+<svg width="256" height="256" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="256" height="256" rx="56" fill="#0a0a0a" />
+  
+  <text x="50%" y="48%" text-anchor="middle" dominant-baseline="central" font-family="system-ui, -apple-system, sans-serif" font-weight="900" font-size="140" fill="#e4e7ed">
+    B
+  </text>
+  
+  <!-- The signature purple bracket -->
+  <path d="M 78 180 L 78 195 L 178 195 L 178 180" stroke="#a390e4" stroke-width="8" stroke-linejoin="round" fill="none" />
+</svg>

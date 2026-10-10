@@ -1,0 +1,451 @@
+'use client';
+
+import React, { Suspense } from 'react';
+import { Canvas } from '@react-three/fiber';
+import { Environment } from '@react-three/drei';
+import PovTitleOverlay from './PovTitleOverlay';
+import StructureLedger from './StructureLedger';
+import StoneSlab3D from './StoneSlab3D';
+
+const SharedCrackDefs = () => (
+  <svg width="0" height="0" style={{ position: 'absolute' }}>
+    <defs>
+      <filter id="crack-roughness" x="-20%" y="-20%" width="140%" height="140%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.2" numOctaves="4" result="noise" />
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="3" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </defs>
+  </svg>
+);
+
+const CrackLeftEdge = () => (
+  <svg viewBox="0 0 300 380" preserveAspectRatio="none" aria-hidden="true" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: 20 }}>
+    <g filter="url(#crack-roughness)">
+      <path stroke="rgba(20, 15, 10, 0.7)" strokeWidth="3" filter="blur(1.5px)" transform="translate(1, 0)" fill="none" d="M 0,160 L 8,162 L 12,175 L 22,180 L 26,195 L 35,200 L 42,218 L 50,222 L 65,240 L 75,242 L 85,252 L 105,258" />
+      <path stroke="rgba(255, 255, 255, 0.4)" strokeWidth="1" transform="translate(-0.5, 1)" fill="none" d="M 0,160 L 8,162 L 12,175 L 22,180 L 26,195 L 35,200 L 42,218 L 50,222 L 65,240 L 75,242 L 85,252 L 105,258" />
+      <path stroke="rgba(15, 10, 5, 0.95)" strokeWidth="1" fill="none" d="M 0,160 L 8,162 L 12,175 L 22,180 L 26,195 L 35,200 L 42,218 L 50,222 L 65,240 L 75,242 L 85,252 L 105,258" />
+      <path stroke="rgba(20, 15, 10, 0.7)" strokeWidth="3" filter="blur(1.5px)" transform="translate(1, 0)" fill="none" d="M 0,100 L 5,102 L 3,110 L 0,115" />
+      <path stroke="rgba(15, 10, 5, 0.95)" strokeWidth="1" fill="none" d="M 0,100 L 5,102 L 3,110 L 0,115" />
+    </g>
+  </svg>
+);
+
+const CrackBottomLeft = () => (
+  <svg viewBox="0 0 300 380" preserveAspectRatio="none" aria-hidden="true" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: 20 }}>
+    <g filter="url(#crack-roughness)">
+      <path stroke="rgba(20, 15, 10, 0.7)" strokeWidth="3" filter="blur(1.5px)" transform="translate(1, 0)" fill="none" d="M 30,380 L 35,365 L 45,362 L 55,345 L 70,342 L 85,325 L 100,320" />
+      <path stroke="rgba(255, 255, 255, 0.4)" strokeWidth="1" transform="translate(-0.5, 1)" fill="none" d="M 30,380 L 35,365 L 45,362 L 55,345 L 70,342 L 85,325 L 100,320" />
+      <path stroke="rgba(15, 10, 5, 0.95)" strokeWidth="1" fill="none" d="M 30,380 L 35,365 L 45,362 L 55,345 L 70,342 L 85,325 L 100,320" />
+    </g>
+  </svg>
+);
+
+const CrackTopRight = () => (
+  <svg viewBox="0 0 300 380" preserveAspectRatio="none" aria-hidden="true" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: 20 }}>
+    <g filter="url(#crack-roughness)">
+      <path stroke="rgba(20, 15, 10, 0.7)" strokeWidth="3" filter="blur(1.5px)" transform="translate(1, 0)" fill="none" d="M 300,50 L 285,55 L 280,70 L 265,75 L 255,95 L 235,100 L 220,115" />
+      <path stroke="rgba(255, 255, 255, 0.4)" strokeWidth="1" transform="translate(-0.5, 1)" fill="none" d="M 300,50 L 285,55 L 280,70 L 265,75 L 255,95 L 235,100 L 220,115" />
+      <path stroke="rgba(15, 10, 5, 0.95)" strokeWidth="1" fill="none" d="M 300,50 L 285,55 L 280,70 L 265,75 L 255,95 L 235,100 L 220,115" />
+    </g>
+  </svg>
+);
+
+const CrackBottomRight = () => (
+  <svg viewBox="0 0 300 380" preserveAspectRatio="none" aria-hidden="true" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: 20 }}>
+    <g filter="url(#crack-roughness)">
+      <path stroke="rgba(20, 15, 10, 0.7)" strokeWidth="3" filter="blur(1.5px)" transform="translate(1, 0)" fill="none" d="M 300,280 L 285,285 L 280,300 L 260,305 L 250,325 L 230,330 L 215,350" />
+      <path stroke="rgba(255, 255, 255, 0.4)" strokeWidth="1" transform="translate(-0.5, 1)" fill="none" d="M 300,280 L 285,285 L 280,300 L 260,305 L 250,325 L 230,330 L 215,350" />
+      <path stroke="rgba(15, 10, 5, 0.95)" strokeWidth="1" fill="none" d="M 300,280 L 285,285 L 280,300 L 260,305 L 250,325 L 230,330 L 215,350" />
+    </g>
+  </svg>
+);
+
+const Slab3DOverlay = ({ crackType }: { crackType?: 'left' | 'bottom-left' | 'top-right' | 'bottom-right' }) => (
+  <>
+    <SharedCrackDefs />
+    <svg style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', zIndex: 10, pointerEvents: 'none', borderRadius: 'inherit' }}>
+      <rect x="0" y="0" width="100%" height="3" fill="rgba(255,255,255,0.15)" />
+      <rect x="0" y="0" width="3" height="100%" fill="rgba(255,255,255,0.1)" />
+
+      <svg x="100%" y="0" width="12" height="100%" style={{ overflow: 'visible' }}>
+        <rect x="-12" y="0" width="12" height="100%" fill="rgba(20, 15, 10, 0.6)" />
+        <rect x="-12" y="0" width="2" height="100%" fill="rgba(10, 5, 0, 0.8)" />
+      </svg>
+
+      <svg x="0" y="100%" width="100%" height="18" style={{ overflow: 'visible' }}>
+        <rect x="0" y="-18" width="100%" height="18" fill="rgba(25, 20, 15, 0.75)" />
+        <rect x="0" y="-18" width="100%" height="2" fill="rgba(10, 5, 0, 0.9)" />
+      </svg>
+    </svg>
+    {crackType === 'left' && <CrackLeftEdge />}
+    {crackType === 'bottom-left' && <CrackBottomLeft />}
+    {crackType === 'top-right' && <CrackTopRight />}
+    {crackType === 'bottom-right' && <CrackBottomRight />}
+  </>
+);
+
+export default function TheMandate() {
+  return (
+    <div style={{ position: 'relative', width: '100vw', height: '100vh', overflow: 'hidden' }}>
+      {/* 2D Content Layer */}
+      <div style={{ position: 'absolute', inset: 0, zIndex: 20, pointerEvents: 'none' }}>
+        <section className="mandate-section" style={{ height: '100%' }}>
+      {/* 2D Stationary Elements */}
+      <PovTitleOverlay>
+        <div className="mandate-timeline-container" style={{ height: '76vh' }}>
+          {/* Vertical Line */}
+          <div className="mandate-timeline-line" style={{ height: '100%', bottom: 'auto' }}></div>
+
+          <div className="mandate-content" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', height: '100%' }}>
+            
+            {/* Top Section */}
+            <div className="mandate-header-row" style={{ marginBottom: 0 }}>
+              <div className="mandate-number">
+                01
+                <div className="mandate-number-dot"></div>
+              </div>
+
+              <div className="mandate-eyebrow">The Mandate</div>
+              <h2 className="mandate-title">
+                The Mandate<span className="mandate-title-dot">.</span>
+              </h2>
+
+              <p className="mandate-desc">
+                Different businesses require different levels of involvement.
+                We structure every engagement around what the business actually needs —
+                from a strategic decision to a defined build, an ongoing partnership,
+                or something worth building together.
+              </p>
+            </div>
+            
+          </div>
+        </div>
+      </PovTitleOverlay>
+
+      {/* Centered Footer Overlay */}
+      <PovTitleOverlay style={{ top: 'auto', bottom: '1vh', left: '0', width: '100vw', display: 'flex', justifyContent: 'center' }}>
+        <div className="mandate-footer">
+          <div className="mandate-selective" style={{
+            fontFamily: 'var(--font-body)',
+            fontSize: '0.8rem',
+            textTransform: 'uppercase',
+            letterSpacing: '0.1em',
+            color: 'var(--color-text-secondary)'
+          }}>Selective by design.</div>
+        </div>
+      </PovTitleOverlay>
+
+        </section>
+      </div>
+
+      {/* 3D Canvas Layer - perfectly centered relative to the 100vh parent */}
+      <div style={{ position: 'absolute', inset: 0, zIndex: 10, pointerEvents: 'auto', transform: 'translate(40%, 50%)' }}>
+        <Canvas shadows style={{ position: 'absolute', inset: 0, zIndex: -1 }} camera={{ position: [0, 0, 10], fov: 42 }}>
+          {/* Deep Cinematic Ambient */}
+          <ambientLight intensity={0.05} color="#1a1815" />
+
+          {/* Strong Directional Light (Sharp shadows to bring out texture) */}
+          <directionalLight
+            position={[20, 20, 15]}
+            intensity={3.5}
+            color="#ffe5cc"
+            castShadow
+            shadow-bias={-0.0005}
+            shadow-mapSize={[2048, 2048]}
+          />
+
+          {/* Subtle Rim/Top Light */}
+          <spotLight
+            position={[0, 20, -10]}
+            intensity={2.0}
+            color="#b3d4ff"
+            angle={0.6}
+            penumbra={0.8}
+            castShadow
+          />
+
+          {/* Gentle Fill Light (Straight-on to lift front shadows) */}
+          <directionalLight
+            position={[0, 5, 20]}
+            intensity={0.15}
+            color="#ffebdb"
+          />
+
+          <Suspense fallback={null}>
+            <group position={[0, 0.5, 0]} scale={[1.6, 1.6, 1.6]}>
+              <StoneSlab3D
+                position={[-4.2, 0, 0]}
+                rotation={[0, 0, 0]}
+                scale={0.014}
+                number="01"
+                title="ADVISORY"
+                description={"A decision before\na commitment."}
+                iconType="compass"
+              />
+              <StoneSlab3D
+                position={[-1.4, 0, 0]}
+                rotation={[0, 0, 0]}
+                scale={0.014}
+                number="02"
+                title="PROJECT"
+                description={"A defined\nmandate."}
+                iconType="cube"
+              />
+              <StoneSlab3D
+                position={[1.4, 0, 0]}
+                rotation={[0, 0, 0]}
+                scale={0.014}
+                number="03"
+                title="PARTNERSHIP"
+                description={"An ongoing\npresence."}
+                iconType="venn"
+              />
+              <StoneSlab3D
+                position={[4.2, 0, 0]}
+                rotation={[0, 0, 0]}
+                scale={0.014}
+                number="04"
+                title="VENTURE"
+                description={"Something worth\nbuilding together."}
+                iconType="arrow"
+              />
+            </group>
+          </Suspense>
+        </Canvas>
+      </div>
+    </div>
+  );
+}
+'use client';
+
+/**
+ * StoneSlab3D — renders stone board.glb with its baked PBR textures.
+ *
+ * GLTFLoader parses the binary chunk and creates
+ * fully-populated MeshStandardMaterials automatically.
+ * We only need to: clone (for independent instances) + enable shadows.
+ */
+
+import React, { useRef, useMemo, useState } from 'react';
+import { useGLTF, Text, useIntersect } from '@react-three/drei';
+import { SkeletonUtils } from 'three-stdlib';
+import * as THREE from 'three';
+
+const GLB_URL = '/stone_board_draco.glb';
+useGLTF.preload(GLB_URL);
+
+export interface StoneSlab3DProps {
+  position?: [number, number, number];
+  rotation?: [number, number, number];
+  scale?: [number, number, number] | number;
+  number?: string;
+  title?: string;
+  description?: string;
+  iconType?: string;
+}
+
+export default function StoneSlab3D({
+  position = [0, 0, 0],
+  rotation = [0, 0, 0],
+  scale = 1,
+  number,
+  title,
+  description,
+  iconType,
+}: StoneSlab3DProps) {
+  const { scene } = useGLTF(GLB_URL);
+  const groupRef = useRef<THREE.Group>(null);
+  const [inViewport, setInViewport] = useState(false);
+
+  // useIntersect hooks into Three.js frustum culling (onBeforeRender)
+  const intersectRef = useIntersect((visible) => setInViewport(visible));
+
+  const cloned = useMemo(() => {
+    // SkeletonUtils.clone creates independent material instances per slab
+    const c = SkeletonUtils.clone(scene) as THREE.Group;
+
+    c.traverse((child) => {
+      const mesh = child as THREE.Mesh;
+      if (!mesh.isMesh) return;
+
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+
+      const touch = (mat: THREE.Material) => {
+        if (!(mat instanceof THREE.MeshStandardMaterial)) return;
+
+        if (mat.map) {
+          mat.map.colorSpace = THREE.SRGBColorSpace;
+          mat.map.needsUpdate = true;
+        }
+
+        mat.envMapIntensity = 1.2;
+
+        if (mat.name.includes('STONE') || mat.name.includes('TAUPE')) {
+          mat.normalScale = new THREE.Vector2(2.5, 2.5);
+        }
+
+        mat.roughness = 0.9;
+        mat.metalness = 0.1;
+        mat.needsUpdate = true;
+      };
+
+      if (Array.isArray(mesh.material)) mesh.material.forEach(touch);
+      else touch(mesh.material as THREE.Material);
+    });
+
+    return c;
+  }, [scene]);
+
+  return (
+    <group position={position} rotation={rotation} scale={scale}>
+      <group ref={groupRef} dispose={null}>
+
+        {/* Invisible dummy proxy mesh to drive useIntersect (has same approximate bounds as the slab) */}
+        {/* Must NOT be visible={false}, otherwise Three.js skips frustum culling entirely! */}
+        <mesh ref={intersectRef}>
+          <boxGeometry args={[220, 320, 40]} />
+          <meshBasicMaterial colorWrite={false} depthWrite={false} transparent opacity={0} />
+        </mesh>
+
+        {/* Only mount and render the heavy geometries when inside the viewport! */}
+        {inViewport && (
+          <>
+            <primitive object={cloned} />
+
+            {/* Text Overlay */}
+            <group position={[0.5, 0, 18.3]}>
+              {number && (
+                <Text
+                  position={[-3, -35, 0]}
+                  fontSize={32}
+                  fontWeight={600}
+                  color="#1c1a18"
+                  anchorX="center"
+                  anchorY="middle"
+                >
+                  {number}
+                </Text>
+              )}
+
+              {title && (
+                <Text
+                  position={[0, -85, 0]}
+                  fontSize={16}
+                  fontWeight={600}
+                  color="#1c1a18"
+                  letterSpacing={0.08}
+                  anchorX="center"
+                  anchorY="middle"
+                >
+                  {title}
+                </Text>
+              )}
+
+              {/* Custom Icons (Huge & Bolder) */}
+              {iconType === 'compass' && (
+                <group position={[0, -130, 0]}>
+                  <mesh>
+                    <ringGeometry args={[18, 20.5, 64]} />
+                    <meshBasicMaterial color="#1c1a18" toneMapped={false} />
+                  </mesh>
+                  <group rotation={[0, 0, -Math.PI / 6]}>
+                    <mesh position={[0, 7.5, 0]}>
+                      <coneGeometry args={[4.5, 15, 4]} />
+                      <meshBasicMaterial color="#1c1a18" toneMapped={false} />
+                    </mesh>
+                    <mesh position={[0, -7.5, 0]} rotation={[0, 0, Math.PI]}>
+                      <coneGeometry args={[4.5, 15, 4]} />
+                      <meshBasicMaterial color="#1c1a18" toneMapped={false} />
+                    </mesh>
+                  </group>
+                </group>
+              )}
+
+              {iconType === 'cube' && (
+                <group position={[0, -130, 0]}>
+                  {/* Isometric cube: 9 visible edges, scaled up and bolded */}
+                  {/* Top face — 4 edges */}
+                  <mesh position={[-8.66, 15, 0]} rotation={[0, 0, -Math.PI / 3]}><planeGeometry args={[2.0, 21]} /><meshBasicMaterial color="#1c1a18" toneMapped={false} /></mesh>
+                  <mesh position={[8.66, 15, 0]} rotation={[0, 0, Math.PI / 3]}><planeGeometry args={[2.0, 21]} /><meshBasicMaterial color="#1c1a18" toneMapped={false} /></mesh>
+                  <mesh position={[-8.66, 5, 0]} rotation={[0, 0, Math.PI / 3]}><planeGeometry args={[2.0, 21]} /><meshBasicMaterial color="#1c1a18" toneMapped={false} /></mesh>
+                  <mesh position={[8.66, 5, 0]} rotation={[0, 0, -Math.PI / 3]}><planeGeometry args={[2.0, 21]} /><meshBasicMaterial color="#1c1a18" toneMapped={false} /></mesh>
+                  {/* 3 vertical edges */}
+                  <mesh position={[-17.32, 0, 0]}><planeGeometry args={[2.0, 21]} /><meshBasicMaterial color="#1c1a18" toneMapped={false} /></mesh>
+                  <mesh position={[17.32, 0, 0]}><planeGeometry args={[2.0, 21]} /><meshBasicMaterial color="#1c1a18" toneMapped={false} /></mesh>
+                  <mesh position={[0, -10, 0]}><planeGeometry args={[2.0, 21]} /><meshBasicMaterial color="#1c1a18" toneMapped={false} /></mesh>
+                  {/* Bottom face — 2 edges */}
+                  <mesh position={[-8.66, -15, 0]} rotation={[0, 0, Math.PI / 3]}><planeGeometry args={[2.0, 21]} /><meshBasicMaterial color="#1c1a18" toneMapped={false} /></mesh>
+                  <mesh position={[8.66, -15, 0]} rotation={[0, 0, -Math.PI / 3]}><planeGeometry args={[2.0, 21]} /><meshBasicMaterial color="#1c1a18" toneMapped={false} /></mesh>
+                </group>
+              )}
+
+              {iconType === 'venn' && (
+                <group position={[0, -130, 0]}>
+                  {/* 4 Intersecting Circles (2x2 Grid) */}
+                  <mesh position={[-6, 6, 0]}>
+                    <ringGeometry args={[11, 13, 64]} />
+                    <meshBasicMaterial color="#1c1a18" toneMapped={false} />
+                  </mesh>
+                  <mesh position={[6, 6, 0]}>
+                    <ringGeometry args={[11, 13, 64]} />
+                    <meshBasicMaterial color="#1c1a18" toneMapped={false} />
+                  </mesh>
+                  <mesh position={[-6, -6, 0]}>
+                    <ringGeometry args={[11, 13, 64]} />
+                    <meshBasicMaterial color="#1c1a18" toneMapped={false} />
+                  </mesh>
+                  <mesh position={[6, -6, 0]}>
+                    <ringGeometry args={[11, 13, 64]} />
+                    <meshBasicMaterial color="#1c1a18" toneMapped={false} />
+                  </mesh>
+                </group>
+              )}
+
+              {iconType === 'arrow' && (
+                <group position={[0, -130, 0]}>
+                  {/* Box Outline */}
+                  <mesh position={[0, 17, 0]}><planeGeometry args={[34, 2.5]} /><meshBasicMaterial color="#1c1a18" toneMapped={false} /></mesh>
+                  <mesh position={[0, -17, 0]}><planeGeometry args={[34, 2.5]} /><meshBasicMaterial color="#1c1a18" toneMapped={false} /></mesh>
+                  <mesh position={[-17, 0, 0]}><planeGeometry args={[2.5, 36.5]} /><meshBasicMaterial color="#1c1a18" toneMapped={false} /></mesh>
+                  <mesh position={[17, 0, 0]}><planeGeometry args={[2.5, 36.5]} /><meshBasicMaterial color="#1c1a18" toneMapped={false} /></mesh>
+
+                  {/* Arrow Stem */}
+                  <mesh position={[0, 0, 0]} rotation={[0, 0, -Math.PI / 4]}>
+                    <planeGeometry args={[2.5, 25]} />
+                    <meshBasicMaterial color="#1c1a18" toneMapped={false} />
+                  </mesh>
+                  {/* Arrow Head */}
+                  <mesh position={[4.5, 10.5, 0]}>
+                    <planeGeometry args={[12.5, 2.5]} />
+                    <meshBasicMaterial color="#1c1a18" toneMapped={false} />
+                  </mesh>
+                  <mesh position={[10.5, 4.5, 0]}>
+                    <planeGeometry args={[2.5, 12.5]} />
+                    <meshBasicMaterial color="#1c1a18" toneMapped={false} />
+                  </mesh>
+                </group>
+              )}
+
+              {description && (
+                <Text
+                  position={[0, -175, 0]}
+                  fontSize={9}
+                  fontWeight="bold"
+                  color="#1c1a18"
+                  maxWidth={110}
+                  textAlign="center"
+                  lineHeight={1.4}
+                  anchorX="center"
+                  anchorY="middle"
+                >
+                  {description}
+                </Text>
+              )}
+            </group>
+          </>
+        )}
+      </group>
+    </group>
+  );
+}

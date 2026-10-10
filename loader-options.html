@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bedrock Loaders</title>
+<style>
+  /* Bedrock Standard tokens (from app/globals.css) */
+  :root {
+    --bg: #000;
+    --loader-bg: #0a0a0a;
+    --ti-light: #e4e7ed;
+    --ti: #c4c8d0;
+    --ti-muted: #8e939d;
+    --muted: #5e636e;
+    --accent: #8B7BCC;
+    --border: #1f2228;
+    --serif: 'Times New Roman', Times, serif;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--bg); color: var(--ti); font-family: var(--serif); padding: 48px 16px; }
+  header { max-width: 1100px; margin: 0 auto 40px; }
+  h1 { font-weight: 400; font-size: 1.75rem; color: var(--ti-light); letter-spacing: .02em; }
+  header p { color: var(--ti-muted); margin-top: 8px; font-size: .95rem; }
+  .grid { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+  .card { border: 1px solid var(--border); background: var(--loader-bg); display: flex; flex-direction: column; }
+  .stage { height: 280px; display: grid; place-items: center; position: relative; overflow: hidden; }
+  .meta { border-top: 1px solid var(--border); padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .meta b { font-weight: 400; color: var(--ti-light); }
+  .meta small { display: block; color: var(--muted); font-size: .8rem; margin-top: 2px; }
+  button { font: inherit; font-size: .8rem; color: var(--ti); background: none; border: 1px solid var(--border); padding: 6px 12px; cursor: pointer; letter-spacing: .08em; text-transform: uppercase; }
+  button:hover { border-color: var(--accent); color: var(--ti-light); }
+
+  /* ───────── 1. HAIRLINE — wordmark + 1px sweeping line (css-loaders "Line" style) ───────── */
+  .bs-hairline { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+  .bs-hairline .word { font-size: .78rem; letter-spacing: .5em; color: var(--ti-light); text-transform: uppercase; padding-left: .5em; }
+  .bs-hairline .line { width: 160px; height: 1px; background: var(--border); position: relative; overflow: hidden; }
+  .bs-hairline .line::after {
+    content: ""; position: absolute; inset: 0; width: 40%;
+    background: linear-gradient(90deg, transparent, var(--accent), var(--ti-light), transparent);
+    animation: bs-sweep 1.6s cubic-bezier(.76,0,.24,1) infinite;
+  }
+  @keyframes bs-sweep { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+
+  /* ───────── 2. STRATA — rock layers settling one by one ───────── */
+  .bs-strata { display: flex; flex-direction: column-reverse; gap: 5px; width: 64px; }
+  .bs-strata i { height: 2px; background: var(--ti-light); transform-origin: left; animation: bs-layer 2.4s cubic-bezier(.76,0,.24,1) infinite; }
+  .bs-strata i:nth-child(1) { animation-delay: 0s; }
+  .bs-strata i:nth-child(2) { animation-delay: .15s; width: 85%; }
+  .bs-strata i:nth-child(3) { animation-delay: .3s;  width: 95%; }
+  .bs-strata i:nth-child(4) { animation-delay: .45s; width: 70%; background: var(--accent); }
+  @keyframes bs-layer {
+    0%   { transform: scaleX(0); opacity: 0; }
+    30%, 70% { transform: scaleX(1); opacity: 1; }
+    100% { transform: scaleX(0); transform-origin: right; opacity: 0; }
+  }
+
+  /* ───────── 3. THIN RING — conic-mask spinner (css-tip.com technique) ───────── */
+  .bs-ring {
+    width: 44px; aspect-ratio: 1; border-radius: 50%;
+    background: conic-gradient(from 0deg, transparent 0 55%, var(--accent) 85%, var(--ti-light));
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1.5px));
+            mask: radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1.5px));
+    animation: bs-spin 1.1s linear infinite;
+  }
+  @keyframes bs-spin { to { transform: rotate(1turn); } }
+
+  /* ───────── 4. COUNTER — your current big number, refined with a hairline progress ───────── */
+  .bs-counter { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+  .bs-counter .num { font-size: clamp(3.5rem, 10vw, 5.5rem); line-height: 1; color: var(--ti-light); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+  .bs-counter .num sup { font-size: .25em; color: var(--accent); vertical-align: top; margin-left: 4px; }
+  .bs-counter .track { width: 100%; min-width: 180px; height: 1px; background: var(--border); }
+  .bs-counter .fill { height: 100%; width: 0; background: var(--ti-light); transition: width .2s linear; }
+  .bs-counter .label { font-size: .7rem; letter-spacing: .4em; color: var(--muted); text-transform: uppercase; }
+
+  /* Exit curtain — same curve as your current overlay */
+  .curtain { position: absolute; inset: 0; background: var(--loader-bg); display: grid; place-items: center; transition: transform 1.2s cubic-bezier(.76,0,.24,1); z-index: 2; }
+  .curtain.out { transform: translateY(-100%); }
+  .behind { color: var(--muted); font-size: .8rem; letter-spacing: .3em; text-transform: uppercase; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bs-hairline .line::after, .bs-strata i, .bs-ring { animation-duration: 4s; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Minimal loaders — Bedrock theme</h1>
+  <p>Black, titanium and the #8B7BCC accent, set in your serif. "Replay" runs each one with the same exit curtain your site uses now.</p>
+</header>
+
+<div class="grid">
+  <div class="card">
+    <div class="stage"><div class="behind">Site</div><div class="curtain">
+      <div class="bs-hairline"><span class="word">Bedrock Standard</span><span class="line"></span></div>
+    </div></div>
+    <div class="meta"><div><b>01 Hairline</b><small>Wordmark with a 1px sweep</small></div><button data-replay>Replay</button></div>
+  </div>
+
+  <div class="card">
+    <div class="stage"><div class="behind">Site</div><div class="curtain">
+      <div class="bs-strata"><i></i><i></i><i></i><i></i></div>
+    </div></div>
+    <div class="meta"><div><b>02 Strata</b><small>Layers settling, like bedrock</small></div><button data-replay>Replay</button></div>
+  </div>
+
+  <div class="card">
+    <div class="stage"><div class="behind">Site</div><div class="curtain">
+      <div class="bs-ring"></div>
+    </div></div>
+    <div class="meta"><div><b>03 Thin ring</b><small>1px ring with an accent tail</small></div><button data-replay>Replay</button></div>
+  </div>
+
+  <div class="card">
+    <div class="stage"><div class="behind">Site</div><div class="curtain">
+      <div class="bs-counter">
+        <span class="label">Loading</span>
+        <span class="num"><span data-num>0</span><sup>%</sup></span>
+        <div class="track"><div class="fill" data-fill></div></div>
+      </div>
+    </div></div>
+    <div class="meta"><div><b>04 Counter</b><small>Your current loader, refined</small></div><button data-replay>Replay</button></div>
+  </div>
+</div>
+
+<script>
+  // Demo only: fakes load progress, then lifts the curtain.
+  function run(card) {
+    const curtain = card.querySelector('.curtain');
+    const num = card.querySelector('[data-num]');
+    const fill = card.querySelector('[data-fill]');
+    curtain.classList.remove('out');
+    let p = 0;
+    clearInterval(card._t);
+    card._t = setInterval(() => {
+      p = Math.min(100, p + Math.random() * 6);
+      if (num) num.textContent = Math.round(p);
+      if (fill) fill.style.width = p + '%';
+      if (p >= 100) { clearInterval(card._t); setTimeout(() => curtain.classList.add('out'), 400); }
+    }, 90);
+  }
+  document.querySelectorAll('.card').forEach(card => {
+    card.querySelector('[data-replay]').addEventListener('click', () => run(card));
+    run(card);
+  });
+</script>
+</body>
+</html>
