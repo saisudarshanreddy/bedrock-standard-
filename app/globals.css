@@ -4463,196 +4463,271 @@ img {
     align-items: center !important;
   }
 
+  /* Card Tabs Selector (A, B, C) */
+  .approach-mobile-cards-tabs {
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 6px !important;
+    width: 100% !important;
+    max-width: min(320px, 86vw) !important;
+    margin: 0.25rem auto 1rem !important;
+    padding: 0 4px !important;
+    box-sizing: border-box !important;
+  }
+  .mobile-card-tab-btn {
+    flex: 1 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    padding: 6px 4px !important;
+    background: rgba(255, 255, 255, 0.04) !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    border-radius: 2px !important;
+    color: rgba(255, 255, 255, 0.6) !important;
+    cursor: pointer !important;
+    transition: all 0.2s ease !important;
+    font-family: 'Outfit', sans-serif !important;
+    font-size: 10px !important;
+    font-weight: 800 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.04em !important;
+  }
+  .mobile-card-tab-btn.is-active {
+    background: rgba(124, 106, 224, 0.18) !important;
+    border-color: #8B7BCC !important;
+    color: #ffffff !important;
+    box-shadow: 0 0 10px rgba(139, 123, 204, 0.25) !important;
+  }
+  .mobile-card-tab-btn .card-tab-letter {
+    font-family: 'Playfair Display', serif !important;
+    font-size: 13px !important;
+    font-weight: 900 !important;
+    color: #a494f4 !important;
+  }
+  .mobile-card-tab-btn.is-active .card-tab-letter {
+    color: #c4b5fd !important;
+  }
+  .mobile-card-tab-btn .card-tab-label {
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
   .approach-mobile-center-card {
     position: relative !important;
-    width: min(305px, 80vw) !important;
-    min-height: 460px !important;
+    width: min(320px, 86vw) !important;
+    min-height: 480px !important;
     flex-shrink: 0 !important;
     z-index: 3 !important;
     display: flex !important;
     flex-direction: column !important;
     animation: fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    overflow: visible !important;
   }
 
   .approach-mobile-peek-card {
     position: absolute !important;
     top: 0 !important;
     bottom: 0 !important;
-    width: min(305px, 80vw) !important;
+    width: min(300px, 82vw) !important;
+    min-height: 480px !important;
     z-index: 2 !important;
-    opacity: 0.38 !important;
-    filter: brightness(0.65) !important;
+    opacity: 0.35 !important;
+    filter: brightness(0.6) !important;
     cursor: pointer !important;
     transition: opacity 0.3s ease, filter 0.3s ease !important;
     pointer-events: auto !important;
+    overflow: hidden !important;
   }
   .approach-mobile-peek-card.peek-left {
-    right: calc(50% + min(305px, 80vw) / 2 + 12px) !important;
+    right: calc(50% + min(320px, 86vw) / 2 + 10px) !important;
   }
   .approach-mobile-peek-card.peek-right {
-    left: calc(50% + min(305px, 80vw) / 2 + 12px) !important;
+    left: calc(50% + min(320px, 86vw) / 2 + 10px) !important;
   }
 
-  /* Paper Card */
-  .approach-mobile-paper-card {
+  /* Authentic Mobile Newspaper Card matching Desktop */
+  .np-mobile-card {
     position: relative !important;
     width: 100% !important;
-    min-height: 460px !important;
+    min-height: 480px !important;
     height: 100% !important;
     display: flex !important;
     flex-direction: column !important;
-    justify-content: space-between !important;
-    background: #dfd4c2 !important;
-    background: linear-gradient(175deg, #e7ddcd 0%, #ded2be 60%, #d5c8b2 100%) !important;
+    border-radius: 0 !important;
+  }
+  .np-mobile-card .np-page-layer {
+    position: absolute !important;
+    inset: 0 !important;
+    background: linear-gradient(175deg, #ede7d8 0%, #dfd4bb 100%) !important;
+    border: 1px solid rgba(0, 0, 0, 0.08) !important;
+    box-shadow: 1px 2px 5px rgba(0, 0, 0, 0.2) !important;
+    pointer-events: none !important;
+  }
+  .np-mobile-card .np-page-layer.l3 { z-index: 0 !important; transform: translate(7px, 6px) rotate(0.8deg) !important; }
+  .np-mobile-card .np-page-layer.l2 { z-index: 1 !important; transform: translate(5px, 4px) rotate(0.5deg) !important; }
+  .np-mobile-card .np-page-layer.l1 { z-index: 2 !important; transform: translate(2px, 2px) rotate(0.2deg) !important; }
+
+  .np-mobile-card .np-card-face {
+    position: relative !important;
+    z-index: 3 !important;
+    background: linear-gradient(175deg, #faf8f3 0%, #f5f0e6 30%, #ede6d6 60%, #e8dfc9 100%) !important;
     border: 1px solid rgba(0, 0, 0, 0.15) !important;
-    border-radius: 2px !important;
-    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.85), 0 3px 10px rgba(0, 0, 0, 0.5) !important;
-    color: #111 !important;
+    border-radius: 0 !important;
+    padding: 16px 14px 12px !important;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.85), 0 3px 10px rgba(0, 0, 0, 0.5) !important;
+    color: #1a1610 !important;
+    height: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
     overflow: hidden !important;
     box-sizing: border-box !important;
   }
-  .approach-mobile-paper-card::before {
-    content: '' !important;
-    position: absolute !important;
-    inset: 0 !important;
-    background-image: radial-gradient(rgba(0, 0, 0, 0.04) 1px, transparent 0) !important;
-    background-size: 8px 8px !important;
-    opacity: 0.6 !important;
-    pointer-events: none !important;
-    z-index: 1 !important;
+
+  .np-mobile-card .np-card-masthead {
+    margin-bottom: 6px !important;
+    position: relative !important;
+    z-index: 2 !important;
   }
-  .approach-mobile-paper-card > * {
+  .np-mobile-card .np-card-masthead-rule {
+    height: 1px !important;
+    background: rgba(0, 0, 0, 0.28) !important;
+  }
+  .np-mobile-card .np-card-top {
+    display: flex !important;
+    justify-content: space-between !important;
+    font-family: 'Outfit', sans-serif !important;
+    font-size: 9px !important;
+    letter-spacing: 0.12em !important;
+    color: rgba(0, 0, 0, 0.55) !important;
+    font-weight: 800 !important;
+    padding: 3px 0 !important;
+    text-transform: uppercase !important;
+  }
+
+  .np-mobile-card .np-card-num {
+    font-family: 'Playfair Display', serif !important;
+    font-size: 40px !important;
+    font-weight: 900 !important;
+    color: #7c6ae0 !important;
+    line-height: 1 !important;
+    margin: 2px 0 2px !important;
+    text-shadow: 0 0 1px rgba(124, 106, 224, 0.3) !important;
     position: relative !important;
     z-index: 2 !important;
   }
 
-  .approach-mobile-paper-card .card-top-bar {
-    display: flex !important;
-    justify-content: space-between !important;
-    align-items: center !important;
-    padding: 10px 14px !important;
-    border-bottom: 1px solid rgba(25, 25, 25, 0.35) !important;
-    font-family: 'Outfit', sans-serif !important;
-    font-size: 10px !important;
+  .np-mobile-card .np-card-title {
+    font-family: 'Playfair Display', serif !important;
+    font-size: 20px !important;
     font-weight: 800 !important;
-    letter-spacing: 0.08em !important;
-    color: #1a1a1a !important;
-  }
-
-  .approach-mobile-paper-card .card-header-block {
-    position: relative !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: flex-start !important;
-    padding: 18px 16px 16px !important;
-    min-height: 96px !important;
-    border-bottom: 1px solid rgba(25, 25, 25, 0.25) !important;
-    gap: 14px !important;
-    box-sizing: border-box !important;
-  }
-  .approach-mobile-paper-card .card-big-num {
-    position: static !important;
-    flex-shrink: 0 !important;
-    font-family: 'Outfit', sans-serif !important;
-    font-size: 2.7rem !important;
-    font-weight: 800 !important;
-    color: #6455b0 !important;
-    line-height: 1 !important;
-    letter-spacing: -0.02em !important;
-    margin: 0 !important;
-  }
-  .approach-mobile-paper-card .card-heading {
-    flex: 1 !important;
-    min-width: 0 !important;
-    font-family: 'Outfit', sans-serif !important;
-    font-size: clamp(1.15rem, 4vw, 1.35rem) !important;
-    font-weight: 900 !important;
-    line-height: 1.08 !important;
-    letter-spacing: -0.01em !important;
-    color: #111111 !important;
-    text-align: left !important;
     text-transform: uppercase !important;
-    white-space: pre-line !important;
-    margin: 0 !important;
-    word-break: break-word !important;
+    line-height: 1.12 !important;
+    margin: 0 0 8px !important;
+    color: #1a1610 !important;
+    letter-spacing: -0.01em !important;
+    position: relative !important;
+    z-index: 2 !important;
   }
 
-  .approach-mobile-paper-card .card-items-list {
-    flex: 1 !important;
+  .np-mobile-card .np-card-list {
+    position: relative !important;
+    z-index: 2 !important;
     display: flex !important;
     flex-direction: column !important;
-    justify-content: space-evenly !important;
-    margin: 14px 12px !important;
-    padding: 4px 0 !important;
-    background: rgba(0, 0, 0, 0.035) !important;
-    border-top: 1px solid rgba(25, 25, 25, 0.18) !important;
-    border-bottom: 1px solid rgba(25, 25, 25, 0.18) !important;
+    flex: 1 !important;
+    border-top: 2px solid rgba(0, 0, 0, 0.38) !important;
+    padding-top: 0 !important;
+    margin: 0 !important;
+    background: transparent !important;
   }
-  .approach-mobile-paper-card .card-service-row {
-    border-bottom: 1px solid rgba(25, 25, 25, 0.12) !important;
+
+  .np-mobile-card .np-card-item {
+    display: flex !important;
+    align-items: stretch !important;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.32) !important;
     cursor: pointer !important;
-    transition: background 0.15s ease !important;
+    min-height: 48px !important;
+    transition: background 0.2s ease !important;
   }
-  .approach-mobile-paper-card .card-service-row:last-child {
+  .np-mobile-card .np-card-item:last-child {
     border-bottom: none !important;
   }
-  .approach-mobile-paper-card .service-row-main {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    padding: 13px 9px !important;
+  .np-mobile-card .np-card-item.is-expanded {
+    background: rgba(124, 106, 224, 0.06) !important;
   }
-  .approach-mobile-paper-card .service-row-left {
-    display: flex !important;
-    align-items: center !important;
-    gap: 10px !important;
-  }
-  .approach-mobile-paper-card .service-icon {
+
+  .np-mobile-card .np-item-icon-col {
+    width: 44px !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
-    color: #1c1c1c !important;
+    border-right: 1px solid rgba(0, 0, 0, 0.35) !important;
+    flex-shrink: 0 !important;
+    color: #1a1610 !important;
+    padding: 6px 0 !important;
   }
-  .approach-mobile-paper-card .service-icon svg {
+  .np-mobile-card .np-item-icon-col svg {
     width: 18px !important;
     height: 18px !important;
     stroke-width: 1.75 !important;
   }
-  .approach-mobile-paper-card .service-name {
-    font-family: 'Outfit', sans-serif !important;
-    font-size: 11.5px !important;
-    font-weight: 800 !important;
-    letter-spacing: 0.06em !important;
-    color: #161616 !important;
-    text-transform: uppercase !important;
+
+  .np-mobile-card .np-item-content-col {
+    flex: 1 !important;
+    padding: 8px 10px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
   }
-  .approach-mobile-paper-card .service-toggle {
-    font-family: monospace !important;
-    font-size: 13px !important;
-    font-weight: 700 !important;
-    color: #222 !important;
-    line-height: 1 !important;
-  }
-  .approach-mobile-paper-card .service-expanded-desc {
-    font-family: 'Inter', sans-serif !important;
-    font-size: 11px !important;
-    line-height: 1.45 !important;
-    color: #383838 !important;
-    padding: 2px 8px 9px 35px !important;
-    animation: fadeIn 0.2s ease forwards !important;
-  }
-  .approach-mobile-paper-card .card-bottom-bar {
+  .np-mobile-card .np-item-header {
     display: flex !important;
     justify-content: space-between !important;
     align-items: center !important;
-    padding: 10px 14px !important;
-    margin-top: auto !important;
-    border-top: 1px solid rgba(25, 25, 25, 0.25) !important;
+  }
+  .np-mobile-card .np-item-title {
+    font-family: 'Outfit', sans-serif !important;
+    font-size: 11.5px !important;
+    font-weight: 800 !important;
+    color: #1a1610 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.04em !important;
+    line-height: 1.25 !important;
+  }
+  .np-mobile-card .np-item-toggle {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    color: rgba(0, 0, 0, 0.55) !important;
+    margin-left: 6px !important;
+  }
+
+  .np-mobile-card .np-item-desc.mobile-visible {
+    display: block !important;
+    padding-top: 6px !important;
     font-family: 'Inter', sans-serif !important;
-    font-size: 8.5px !important;
+    font-size: 10.5px !important;
+    line-height: 1.45 !important;
+    color: #383228 !important;
+    animation: fadeIn 0.2s ease forwards !important;
+  }
+
+  .np-mobile-card .np-card-foot {
+    position: relative !important;
+    z-index: 2 !important;
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    font-family: 'Inter', sans-serif !important;
+    font-size: 8px !important;
     font-weight: 700 !important;
-    letter-spacing: 0.06em !important;
-    color: #222 !important;
+    letter-spacing: 0.08em !important;
+    color: rgba(0, 0, 0, 0.5) !important;
+    margin-top: auto !important;
+    padding-top: 8px !important;
+    border-top: 2px solid rgba(0, 0, 0, 0.32) !important;
     text-transform: uppercase !important;
   }
 
