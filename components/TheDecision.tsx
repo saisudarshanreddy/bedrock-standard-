@@ -99,6 +99,139 @@ export default function TheDecision() {
     }, 600); // Wait for the paper animation to fall back down before focusing
   };
 
+  if (isMobile) {
+    return (
+      <section className="mandate-section relative decision-section decision-mobile-section" id="the-decision">
+        {/* Mobile Section Header */}
+        <div className="decision-mobile-header">
+          <div className="mandate-number">
+            06<span className="mandate-number-dot">.</span>
+          </div>
+          <div className="mandate-eyebrow">The Decision</div>
+          <h2 className="mandate-title commercial-title">
+            SEND A FAX<span className="mandate-title-dot">.</span>
+          </h2>
+          <div className="structure-intro decision-intro">
+            <p>Tell us where you are,</p>
+            <p>where you want to go,</p>
+            <p>and what stands in the way.</p>
+            <hr className="decision-separator" />
+            <p className="structure-highlight">A simple way to start a more meaningful conversation.</p>
+          </div>
+        </div>
+
+        {/* Plain Paper Form (Matching reference screenshot without fax machine) */}
+        <div className="mobile-fax-paper-card">
+          {/* Paper Top Metadata Bar */}
+          <div className="mobile-fax-paper-topbar">
+            <div className="mobile-fax-paper-top-left">
+              <span className="paper-brand">BEDROCK STANDARD</span>
+              <span className="paper-date">DATE: {currentDate || '10/22/2026'}</span>
+            </div>
+            <div className="mobile-fax-paper-top-right">
+              <span>PRIORITY: HIGH</span>
+              <span>STATUS: {isSent ? 'TRANSMITTED' : 'PENDING'}</span>
+            </div>
+          </div>
+
+          <div className="mobile-fax-paper-rule" />
+
+          {/* Paper Main Heading */}
+          <div className="mobile-fax-paper-heading">
+            <h3 className="paper-title">BEDROCK STANDARD</h3>
+            <div className="paper-subtitle-wrap">
+              <span className="paper-subtitle">CLIENT INTAKE FACSIMILE</span>
+            </div>
+          </div>
+
+          {/* Form Fields */}
+          <form className="mobile-fax-form" onSubmit={(e) => { e.preventDefault(); handleSend(); }}>
+            <div className="mobile-form-field">
+              <label htmlFor="mobile-intake-name">NAME</label>
+              <div className="mobile-input-box">
+                <input
+                  type="text"
+                  id="mobile-intake-name"
+                  placeholder="Enter your name..."
+                  value={formData.name}
+                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  disabled={isSent}
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="mobile-form-field">
+              <label htmlFor="mobile-intake-company">COMPANY</label>
+              <div className="mobile-input-box">
+                <input
+                  type="text"
+                  id="mobile-intake-company"
+                  placeholder="Enter your company name..."
+                  value={formData.company}
+                  onChange={(e) => setFormData({ ...formData, company: e.target.value })}
+                  disabled={isSent}
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="mobile-form-field">
+              <label htmlFor="mobile-intake-phone">PHONE NUMBER</label>
+              <div className="mobile-input-box">
+                <input
+                  type="tel"
+                  id="mobile-intake-phone"
+                  placeholder="Enter your phone number..."
+                  value={formData.phone}
+                  onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                  disabled={isSent}
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="mobile-form-field">
+              <label htmlFor="mobile-intake-problem">DESCRIBE YOUR PROBLEM</label>
+              <div className="mobile-input-box textarea-box">
+                <textarea
+                  id="mobile-intake-problem"
+                  placeholder="Tell us what stands in the way..."
+                  rows={4}
+                  value={formData.problem}
+                  onChange={(e) => setFormData({ ...formData, problem: e.target.value })}
+                  disabled={isSent}
+                  required
+                />
+              </div>
+            </div>
+
+            {/* Mobile Actions */}
+            <div className="mobile-fax-actions">
+              {!isSent ? (
+                <button type="submit" className="mobile-fax-send-btn">
+                  <span>SEND TRANSMISSION</span>
+                  <ArrowRight />
+                </button>
+              ) : (
+                <button type="button" onClick={handleReset} className="mobile-fax-reset-btn">
+                  <span>SEND ANOTHER FAX</span>
+                </button>
+              )}
+            </div>
+          </form>
+
+          {/* Stamped 'RECEIVED' overlay when sent */}
+          {isSent && (
+            <div className="fax-sent-stamp">
+              <span>RECEIVED</span>
+            </div>
+          )}
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section className="mandate-section relative decision-section" id="the-decision">
       <div className="mandate-grid">
