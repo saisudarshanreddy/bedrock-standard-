@@ -1014,7 +1014,7 @@ img {
 
 .mandate-mobile-eyebrow {
   color: #8B7BCC;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+  font-family: 'Times New Roman', Times, serif !important;
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.18em;
@@ -1023,7 +1023,7 @@ img {
 }
 
 .mandate-mobile-title {
-  font-family: 'Outfit', 'Inter', -apple-system, sans-serif !important;
+  font-family: 'Times New Roman', Times, serif !important;
   font-size: clamp(2rem, 7.5vw, 2.75rem);
   font-weight: 800;
   letter-spacing: 0.03em;
@@ -1038,7 +1038,7 @@ img {
 }
 
 .mandate-mobile-desc {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+  font-family: 'Times New Roman', Times, serif !important;
   font-size: clamp(0.82rem, 2.6vw, 0.9rem);
   color: rgba(255, 255, 255, 0.72);
   line-height: 1.55;
@@ -1073,7 +1073,7 @@ img {
   justify-content: space-between;
   padding: 16% 14% 15% 14%;
   user-select: none;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+  font-family: 'Times New Roman', Times, serif !important;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -1095,7 +1095,7 @@ img {
 }
 
 .mandate-stone-num {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+  font-family: 'Times New Roman', Times, serif !important;
   font-size: clamp(1.1rem, 3.6vw, 1.35rem);
   font-weight: 600;
   color: #1a1816;
@@ -1134,7 +1134,7 @@ img {
 }
 
 .mandate-stone-title {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+  font-family: 'Times New Roman', Times, serif !important;
   font-size: clamp(0.95rem, 3.2vw, 1.15rem);
   font-weight: 800;
   letter-spacing: 0.06em;
@@ -1145,7 +1145,7 @@ img {
 }
 
 .mandate-stone-desc {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+  font-family: 'Times New Roman', Times, serif !important;
   font-size: clamp(0.7rem, 2.2vw, 0.8rem);
   line-height: 1.35;
   color: #2b2825;
@@ -1162,7 +1162,7 @@ img {
 }
 
 .mandate-stone-learn {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+  font-family: 'Times New Roman', Times, serif !important;
   font-size: clamp(0.6rem, 1.9vw, 0.68rem);
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -1189,7 +1189,7 @@ img {
 
 .mandate-mobile-bottom-text {
   color: #8B7BCC;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+  font-family: 'Times New Roman', Times, serif !important;
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.18em;
@@ -4127,6 +4127,38 @@ img {
    and provides smooth native vertical scrolling
    ============================================ */
 @media (max-width: 960px) {
+  /* ========================================================
+     MOBILE TYPOGRAPHY: TIMES NEW ROMAN (Matches Desktop Site)
+     All visible text on mobile renders in Times New Roman
+     ======================================================== */
+  *, *::before, *::after {
+    font-family: 'Times New Roman', Times, serif !important;
+  }
+
+  :root {
+    --font-sans: 'Times New Roman', Times, serif !important;
+    --font-display: 'Times New Roman', Times, serif !important;
+    --font-serif: 'Times New Roman', Times, serif !important;
+    --font-body: 'Times New Roman', Times, serif !important;
+  }
+
+  html, body, div, span, p, h1, h2, h3, h4, h5, h6, a, button, input, textarea, select, label, li {
+    font-family: 'Times New Roman', Times, serif !important;
+  }
+
+  .approach-mobile-section,
+  .approach-mobile-section *,
+  .lavender-timeline-section,
+  .lavender-timeline-section *,
+  .audit-section,
+  .audit-section *,
+  .hero,
+  .hero *,
+  .navbar,
+  .navbar * {
+    font-family: 'Times New Roman', Times, serif !important;
+  }
+
   /* Prevent horizontal wobble */
   html, body, .page-wrapper {
     overflow-x: hidden !important;
@@ -4244,7 +4276,7 @@ img {
     width: 100%;
   }
   .navbar__mobile-drawer-link {
-    font-family: var(--font-display);
+    font-family: 'Times New Roman', Times, serif !important;
     font-size: 1.35rem;
     font-weight: 700;
     letter-spacing: 0.08em;
@@ -4264,6 +4296,7 @@ img {
     padding: 14px 20px;
     background: #a390e4;
     color: #000;
+    font-family: 'Times New Roman', Times, serif !important;
     font-weight: 700;
     font-size: 0.9rem;
     letter-spacing: 0.1em;
@@ -4318,7 +4351,7 @@ img {
     backdrop-filter: blur(8px) !important;
     -webkit-backdrop-filter: blur(8px) !important;
     color: rgba(255, 255, 255, 0.9) !important;
-    font-family: var(--font-body) !important;
+    font-family: 'Times New Roman', Times, serif !important;
     font-size: 0.76rem !important;
     font-weight: 600 !important;
     letter-spacing: 0.16em !important;
@@ -4371,7 +4404,7 @@ img {
   }
 
   .approach-mobile-eyebrow {
-    font-family: var(--font-body, 'Inter', sans-serif) !important;
+    font-family: 'Times New Roman', Times, serif !important;
     font-size: 1.2rem !important;
     font-weight: 700 !important;
     letter-spacing: 0.05em !important;
@@ -4388,7 +4421,7 @@ img {
   }
 
   .approach-mobile-heading {
-    font-family: 'Outfit', sans-serif !important;
+    font-family: 'Times New Roman', Times, serif !important;
     font-size: clamp(2.4rem, 9.5vw, 3.2rem) !important;
     font-weight: 900 !important;
     line-height: 0.95 !important;
@@ -4404,7 +4437,7 @@ img {
   }
 
   .approach-mobile-subhead {
-    font-family: 'Playfair Display', 'Times New Roman', serif !important;
+    font-family: 'Times New Roman', Times, serif !important;
     font-size: 1.35rem !important;
     font-style: italic !important;
     font-weight: 400 !important;
@@ -4422,7 +4455,7 @@ img {
   }
 
   .approach-mobile-desc {
-    font-family: 'Inter', sans-serif !important;
+    font-family: 'Times New Roman', Times, serif !important;
     font-size: 0.92rem !important;
     line-height: 1.55 !important;
     color: #9095a0 !important;
@@ -4488,7 +4521,7 @@ img {
     color: rgba(255, 255, 255, 0.6) !important;
     cursor: pointer !important;
     transition: all 0.2s ease !important;
-    font-family: 'Outfit', sans-serif !important;
+    font-family: 'Times New Roman', Times, serif !important;
     font-size: 10px !important;
     font-weight: 800 !important;
     text-transform: uppercase !important;
@@ -4501,7 +4534,7 @@ img {
     box-shadow: 0 0 10px rgba(139, 123, 204, 0.25) !important;
   }
   .mobile-card-tab-btn .card-tab-letter {
-    font-family: 'Playfair Display', serif !important;
+    font-family: 'Times New Roman', Times, serif !important;
     font-size: 13px !important;
     font-weight: 900 !important;
     color: #a494f4 !important;
@@ -4605,7 +4638,7 @@ img {
   .np-mobile-card .np-card-top {
     display: flex !important;
     justify-content: space-between !important;
-    font-family: 'Outfit', sans-serif !important;
+    font-family: 'Times New Roman', Times, serif !important;
     font-size: 9px !important;
     letter-spacing: 0.12em !important;
     color: rgba(0, 0, 0, 0.55) !important;
@@ -4615,7 +4648,7 @@ img {
   }
 
   .np-mobile-card .np-card-num {
-    font-family: 'Playfair Display', serif !important;
+    font-family: 'Times New Roman', Times, serif !important;
     font-size: 42px !important;
     font-weight: 900 !important;
     color: #7c6ae0 !important;
@@ -4628,7 +4661,7 @@ img {
   }
 
   .np-mobile-card .np-card-title {
-    font-family: 'Playfair Display', serif !important;
+    font-family: 'Times New Roman', Times, serif !important;
     font-size: 21px !important;
     font-weight: 800 !important;
     text-transform: uppercase !important;
@@ -4699,7 +4732,7 @@ img {
     align-items: center !important;
   }
   .np-mobile-card .np-item-title {
-    font-family: 'Outfit', sans-serif !important;
+    font-family: 'Times New Roman', Times, serif !important;
     font-size: 11.5px !important;
     font-weight: 800 !important;
     color: #1a1610 !important;
@@ -4718,7 +4751,7 @@ img {
   .np-mobile-card .np-item-desc.mobile-visible {
     display: block !important;
     padding-top: 6px !important;
-    font-family: 'Inter', sans-serif !important;
+    font-family: 'Times New Roman', Times, serif !important;
     font-size: 10.5px !important;
     line-height: 1.45 !important;
     color: #383228 !important;
@@ -4731,7 +4764,7 @@ img {
     display: flex !important;
     justify-content: space-between !important;
     align-items: center !important;
-    font-family: 'Inter', sans-serif !important;
+    font-family: 'Times New Roman', Times, serif !important;
     font-size: 8px !important;
     font-weight: 700 !important;
     letter-spacing: 0.08em !important;
@@ -4797,7 +4830,7 @@ img {
     box-shadow: 0 0 10px rgba(139, 123, 204, 0.85), 0 0 20px rgba(139, 123, 204, 0.4) !important;
   }
   .timeline-node-btn .node-code {
-    font-family: 'Inter', sans-serif !important;
+    font-family: 'Times New Roman', Times, serif !important;
     font-size: 11px !important;
     font-weight: 700 !important;
     line-height: 1 !important;
@@ -4811,7 +4844,7 @@ img {
     color: #5e636e !important;
   }
   .timeline-node-btn .node-label {
-    font-family: 'Outfit', sans-serif !important;
+    font-family: 'Times New Roman', Times, serif !important;
     font-size: 8.5px !important;
     letter-spacing: 0.07em !important;
     text-transform: uppercase !important;
@@ -4850,7 +4883,7 @@ img {
     transform: scale(1.15) !important;
   }
   .swipe-hint-text {
-    font-family: 'Inter', sans-serif !important;
+    font-family: 'Times New Roman', Times, serif !important;
     font-size: 9.5px !important;
     font-weight: 700 !important;
     letter-spacing: 0.24em !important;
@@ -4881,7 +4914,7 @@ img {
   }
 
   .lavender-timeline-eyebrow {
-    font-family: var(--font-body, 'Inter', sans-serif) !important;
+    font-family: 'Times New Roman', Times, serif !important;
     font-size: 0.75rem !important;
     font-weight: 700 !important;
     letter-spacing: 0.2em !important;
@@ -4891,7 +4924,7 @@ img {
   }
 
   .lavender-timeline-title {
-    font-family: 'Outfit', sans-serif !important;
+    font-family: 'Times New Roman', Times, serif !important;
     font-size: clamp(2.2rem, 8vw, 3rem) !important;
     font-weight: 900 !important;
     text-transform: uppercase !important;
@@ -4906,7 +4939,7 @@ img {
   }
 
   .lavender-timeline-subhead {
-    font-family: 'Inter', sans-serif !important;
+    font-family: 'Times New Roman', Times, serif !important;
     font-size: 0.95rem !important;
     line-height: 1.6 !important;
     color: #9ca3af !important;
@@ -5017,7 +5050,7 @@ img {
   }
 
   .lavender-card-step {
-    font-family: monospace !important;
+    font-family: 'Times New Roman', Times, serif !important;
     font-size: 0.95rem !important;
     font-weight: 700 !important;
     color: #9370DB !important;
@@ -5025,7 +5058,7 @@ img {
   }
 
   .lavender-card-title {
-    font-family: 'Outfit', sans-serif !important;
+    font-family: 'Times New Roman', Times, serif !important;
     font-size: 1.25rem !important;
     font-weight: 800 !important;
     color: #ffffff !important;
@@ -5035,7 +5068,7 @@ img {
 
   .lavender-card-tag {
     margin-left: auto !important;
-    font-family: 'Inter', sans-serif !important;
+    font-family: 'Times New Roman', Times, serif !important;
     font-size: 0.72rem !important;
     font-weight: 600 !important;
     padding: 3px 10px !important;
@@ -5048,7 +5081,7 @@ img {
   }
 
   .lavender-card-desc {
-    font-family: 'Inter', sans-serif !important;
+    font-family: 'Times New Roman', Times, serif !important;
     font-size: 0.88rem !important;
     line-height: 1.6 !important;
     color: #9ca3af !important;
@@ -5177,6 +5210,7 @@ img {
     position: relative !important;
     width: 100% !important;
     max-width: 440px !important;
+    font-family: 'Times New Roman', Times, serif !important;
     background-color: #dacba6 !important;
     background-image: 
       linear-gradient(to right, rgba(0, 0, 0, 0.16) 0%, rgba(0, 0, 0, 0.04) 9%, rgba(255, 255, 255, 0.08) 22%, rgba(0, 0, 0, 0.02) 100%),
@@ -5193,6 +5227,9 @@ img {
     border: 1px solid rgba(130, 110, 85, 0.3) !important;
     overflow: visible !important;
     box-sizing: border-box !important;
+  }
+  .mobile-ledger-paper * {
+    font-family: 'Times New Roman', Times, serif !important;
   }
 
   .mobile-ledger-texture-svg {
@@ -5277,7 +5314,7 @@ img {
   }
 
   .mobile-ledger-title {
-    font-family: var(--font-display), "Cinzel", Georgia, serif !important;
+    font-family: 'Times New Roman', Times, serif !important;
     font-size: clamp(0.88rem, 2.7vw, 1.02rem) !important;
     font-weight: 700 !important;
     color: #1a1714 !important;
