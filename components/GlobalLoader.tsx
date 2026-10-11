@@ -59,6 +59,9 @@ export default function GlobalLoader() {
           clearInterval(interval);
           setTimeout(() => {
             setIsHiding(true);
+            if (typeof window !== 'undefined' && window.innerWidth <= 960) {
+              window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+            }
             setTimeout(() => setIsVisible(false), 1800);
           }, 400);
           return 100;
@@ -74,6 +77,9 @@ export default function GlobalLoader() {
       setDisplayProgress(100);
       setTimeout(() => {
         setIsHiding(true);
+        if (typeof window !== 'undefined' && window.innerWidth <= 960) {
+          window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+        }
         setTimeout(() => setIsVisible(false), 1800);
       }, 400);
     }, 10000);

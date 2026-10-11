@@ -24,17 +24,41 @@ const PerspectiveGrid: React.FC = () => {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
+  const lastDimensionsRef = useRef({ width: 0, height: 0, dpr: 0 });
+  const lastScrollYRef = useRef<number>(-99999);
+
   useAnimationFrame(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
     const { width, height } = dimensions;
     if (width === 0 || height === 0) return;
 
-    const dpr = window.devicePixelRatio || 1;
+    // Cap DPR to 2 to prevent excessive framebuffer allocation on 60fps/mobile devices
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const isMobile = width <= 960;
+    const currentScroll = scrollY.get();
+
+    const dimensionsChanged =
+      lastDimensionsRef.current.width !== width ||
+      lastDimensionsRef.current.height !== height ||
+      lastDimensionsRef.current.dpr !== dpr;
+
+    // On mobile, the graph paper background is static. Render once per resize.
+    if (isMobile) {
+      if (!dimensionsChanged) return;
+    } else {
+      // On desktop, only redraw when scroll position or viewport dimensions change.
+      const scrollChanged = Math.abs(currentScroll - lastScrollYRef.current) > 0.05;
+      if (!dimensionsChanged && !scrollChanged) return;
+    }
+
+    lastDimensionsRef.current = { width, height, dpr };
+    lastScrollYRef.current = currentScroll;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
     if (canvas.width !== width * dpr || canvas.height !== height * dpr) {
       canvas.width = width * dpr;
       canvas.height = height * dpr;
@@ -44,10 +68,71 @@ const PerspectiveGrid: React.FC = () => {
     ctx.scale(dpr, dpr);
     ctx.clearRect(0, 0, width, height);
 
-    ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
+    if (isMobile) {
+      // Flat graph paper grid for phone version
+      const squareSize = 58;
 
-      // --- Fixed 3D Perspective (Exact Hero Section Angle & Height) ---
+      // Clean flat grid lines
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.07)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let x = 0; x <= width; x += squareSize) {
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, height);
+      }
+      for (let y = 0; y <= height; y += squareSize) {
+        ctx.moveTo(0, y);
+        ctx.lineTo(width, y);
+      }
+      ctx.stroke();
+
+      // Plus '+' markers at periodic intersections like blueprint graph paper
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+      ctx.lineWidth = 1;
+      const crossSize = 4;
+      const plusPositions = [
+        { col: 4, row: 2 },
+        { col: 5, row: 8 },
+        { col: 1, row: 12 },
+        { col: 4, row: 14 },
+      ];
+      plusPositions.forEach(({ col, row }) => {
+        const px = col * squareSize;
+        const py = row * squareSize;
+        if (px < width && py < height) {
+          ctx.beginPath();
+          ctx.moveTo(px - crossSize, py);
+          ctx.lineTo(px + crossSize, py);
+          ctx.moveTo(px, py - crossSize);
+          ctx.lineTo(px, py + crossSize);
+          ctx.stroke();
+        }
+      });
+
+      // Accent purple outline boxes
+      const b1x = 4 * squareSize;
+      const b1y = 2 * squareSize;
+      ctx.strokeStyle = 'rgba(163, 144, 228, 0.35)';
+      ctx.fillStyle = 'rgba(163, 144, 228, 0.04)';
+      ctx.lineWidth = 1.2;
+      ctx.fillRect(b1x, b1y, squareSize, squareSize);
+      ctx.strokeRect(b1x, b1y, squareSize, squareSize);
+
+      const b2x = 1 * squareSize;
+      const b2y = 9 * squareSize;
+      ctx.strokeStyle = 'rgba(163, 144, 228, 0.3)';
+      ctx.fillStyle = 'rgba(163, 144, 228, 0.03)';
+      ctx.fillRect(b2x, b2y, squareSize, squareSize);
+      ctx.strokeRect(b2x, b2y, squareSize, squareSize);
+
+      ctx.restore();
+      return;
+    }
+
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    // --- Fixed 3D Perspective (Exact Hero Section Angle & Height) ---
       const cx = width / 2;
 
       // Horizon locked at exactly 58% down the screen, perfectly constant

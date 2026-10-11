@@ -1,6 +1,8 @@
 'use client';
 
-import React from 'react';
+import React, { useContext } from 'react';
+import { PovContext } from './PovWorld';
+import LavenderTimeline from './LavenderTimeline';
 
 export const phases = [
   {
@@ -50,6 +52,16 @@ export const phases = [
 
 
 export default function CapabilityCard({ index }: { index: number }) {
+  const { isMobile } = useContext(PovContext);
+
+  // Phone version: render unified LavenderTimeline once at index 0
+  if (isMobile) {
+    if (index === 0) {
+      return <LavenderTimeline />;
+    }
+    return null;
+  }
+
   const phase = phases[index];
   const isLeft = phase.side === 'left';
 

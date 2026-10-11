@@ -1,10 +1,11 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useContext } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { Grid } from '@react-three/drei';
 import PovTitleOverlay from './PovTitleOverlay';
 import TurbineR3F from './TurbineR3F';
+import { PovContext } from './PovWorld';
 
 export const PRACTICES = [
   {
@@ -176,21 +177,333 @@ const getDesc = (title: string) => {
 
 
 
+const MOBILE_PRACTICES = [
+  {
+    code: '01',
+    heading: 'FOUNDATIONS',
+    subhead: 'Establish what matters.',
+    desc: 'Strong foundations create clarity, reduce risk and set you up for sustainable growth.',
+    cardHeading: 'BUSINESS\nSTRATEGY',
+    footerCode: 'BDS-01-001',
+    services: [
+      { name: 'STRATEGY', icon: TargetIcon, desc: 'Define where the business is going and how it should get there.' },
+      { name: 'RESEARCH', icon: SearchIcon, desc: 'Understand your market, customers and the opportunities worth pursuing.' },
+      { name: 'GO-TO-MARKET', icon: TrendingUpIcon, desc: 'Identify the most valuable opportunities and decide where to focus next.' },
+      { name: 'BUSINESS ADVISORY', icon: UsersIcon, desc: 'Turn long-term ambitions into a clear, prioritised plan of action.' },
+    ],
+  },
+  {
+    code: '02',
+    heading: 'MOMENTUM',
+    subhead: 'Turn clarity into movement.',
+    desc: 'Consistent momentum transforms ambition into measurable market presence, engagement, and revenue.',
+    cardHeading: 'CONTENT &\nVISIBILITY',
+    footerCode: 'BDS-02-001',
+    services: [
+      { name: 'CONTENT STRATEGY', icon: TargetIcon, desc: 'Build a clear plan for what to say, show and share.' },
+      { name: 'DISCOVERY & SEO', icon: SearchIcon, desc: 'Improve your visibility when people actively search for what you offer.' },
+      { name: 'PAID MEDIA', icon: TrendingUpIcon, desc: 'Plan and manage paid campaigns that reach valuable audiences effectively.' },
+      { name: 'PERFORMANCE', icon: UsersIcon, desc: 'Improve the journey from attention and interest to meaningful action.' },
+    ],
+  },
+  {
+    code: '03',
+    heading: 'SYSTEMS',
+    subhead: 'Make the business work better.',
+    desc: 'Resilient digital and financial operations remove friction and allow your business to scale reliably.',
+    cardHeading: 'DIGITAL\nPLATFORMS',
+    footerCode: 'BDS-03-001',
+    services: [
+      { name: 'WEBSITES & APPS', icon: BoxIcon, desc: 'Create high-performing digital destinations built around your business.' },
+      { name: 'WORKFLOW & CRM', icon: CheckSquareIcon, desc: 'Organise customer relationships and automate repetitive workflows.' },
+      { name: 'FINANCIAL OPS', icon: TrendingUpIcon, desc: 'Keep financial records organised, accurate and ready for better decisions.' },
+      { name: 'BUSINESS ADVISORY', icon: UsersIcon, desc: 'Access expert financial and compliance guidance for business decisions.' },
+    ],
+  },
+  {
+    code: '04',
+    heading: 'TRANSFORMATIONS',
+    subhead: 'Become ready for what\'s next.',
+    desc: 'Strategic reinvention, innovative customer experiences, and digital security prepare you for enduring leadership.',
+    cardHeading: 'EXPERIENCE &\nINNOVATION',
+    footerCode: 'BDS-04-001',
+    services: [
+      { name: 'TRANSFORMATION', icon: TrendingUpIcon, desc: 'Identify what needs to change and create a practical path forward.' },
+      { name: 'AR & EXPERIENCES', icon: BoxIcon, desc: 'Design interactive experiences that make customer engagement memorable.' },
+      { name: 'DIGITAL SECURITY', icon: ShieldIcon, desc: 'Strengthen digital products and protect sensitive operations from threats.' },
+      { name: 'REINVENTION', icon: TargetIcon, desc: 'Help established businesses adapt when their current approach no longer fits.' },
+    ],
+  },
+];
+
 const Approach: React.FC = () => {
   const [activeIndex, setActiveIndex] = useState(0);
   const [animKey, setAnimKey] = useState(0);
   const [hoveredCard, setHoveredCard] = useState<number | null>(null);
+  const [expandedItem, setExpandedItem] = useState<string | null>(null);
+  const { isMobile } = useContext(PovContext);
   const active = PRACTICES[activeIndex];
   const positions = ['left', 'center', 'right'] as const;
+
+  // Touch swipe support for mobile
+  const touchStartX = useRef<number | null>(null);
+  const touchStartY = useRef<number | null>(null);
+  const touchEndX = useRef<number | null>(null);
+  const touchEndY = useRef<number | null>(null);
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    touchStartX.current = e.targetTouches[0].clientX;
+    touchStartY.current = e.targetTouches[0].clientY;
+    touchEndX.current = null;
+    touchEndY.current = null;
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    touchEndX.current = e.targetTouches[0].clientX;
+    touchEndY.current = e.targetTouches[0].clientY;
+  };
+
+  const handleTouchEnd = () => {
+    if (touchStartX.current === null || touchEndX.current === null) return;
+    const diffX = touchStartX.current - touchEndX.current;
+    const diffY = (touchStartY.current !== null && touchEndY.current !== null)
+      ? Math.abs(touchStartY.current - touchEndY.current)
+      : 0;
+
+    // Trigger swipe only when horizontal gesture dominates
+    if (Math.abs(diffX) > 35 && Math.abs(diffX) > diffY) {
+      if (diffX > 0) {
+        // Swiped left -> next issue
+        handlePracticeChange((activeIndex + 1) % MOBILE_PRACTICES.length);
+      } else {
+        // Swiped right -> prev issue
+        handlePracticeChange((activeIndex - 1 + MOBILE_PRACTICES.length) % MOBILE_PRACTICES.length);
+      }
+    }
+    touchStartX.current = null;
+    touchStartY.current = null;
+    touchEndX.current = null;
+    touchEndY.current = null;
+  };
 
   const handlePracticeChange = (index: number) => {
     if (index !== activeIndex) {
       setActiveIndex(index);
       setAnimKey(prev => prev + 1);
       setHoveredCard(null);
+      setExpandedItem(null);
     }
   };
 
+  // Dedicated Mobile Layout matching user's reference picture
+  if (isMobile) {
+    const prevIndex = (activeIndex - 1 + MOBILE_PRACTICES.length) % MOBILE_PRACTICES.length;
+    const nextIndex = (activeIndex + 1) % MOBILE_PRACTICES.length;
+    const currentPractice = MOBILE_PRACTICES[activeIndex];
+    const prevPractice = MOBILE_PRACTICES[prevIndex];
+    const nextPractice = MOBILE_PRACTICES[nextIndex];
+
+    return (
+      <section className="approach-mobile-section" id="our-method">
+        {/* Top Header matching reference */}
+        <div className="approach-mobile-header">
+          <div className="approach-mobile-eyebrow">
+            <span className="eyebrow-active">{currentPractice.code}</span>
+            <span className="eyebrow-sep"> / </span>
+            <span className="eyebrow-total">04</span>
+          </div>
+          <h2 className="approach-mobile-heading">
+            {currentPractice.heading}<span className="approach-mobile-dot">.</span>
+          </h2>
+          <p className="approach-mobile-subhead">{currentPractice.subhead}</p>
+          <div className="approach-mobile-rule" />
+          <p className="approach-mobile-desc">{currentPractice.desc}</p>
+        </div>
+
+        {/* Swipeable Newspaper Cards Carousel */}
+        <div
+          className="approach-mobile-carousel"
+          onTouchStart={handleTouchStart}
+          onTouchMove={handleTouchMove}
+          onTouchEnd={handleTouchEnd}
+        >
+          <div className="approach-mobile-carousel-track">
+            {/* Peek Prev Card */}
+            <div 
+              className="approach-mobile-peek-card peek-left"
+              onClick={() => handlePracticeChange(prevIndex)}
+              role="button"
+              tabIndex={0}
+              aria-label={`Previous: ${prevPractice.heading}`}
+            >
+              <div className="approach-mobile-paper-card">
+                <div className="card-top-bar">
+                  <span>BEDROCK STANDARD</span>
+                  <span>ISSUE {prevPractice.code}</span>
+                </div>
+                <div className="card-header-block">
+                  <div className="card-big-num">{prevPractice.code}</div>
+                  <h3 className="card-heading">{prevPractice.cardHeading}</h3>
+                </div>
+                <div className="card-items-list peek-items">
+                  {prevPractice.services.map((s) => {
+                    const IconComp = s.icon;
+                    return (
+                      <div key={s.name} className="card-service-row">
+                        <div className="service-row-main">
+                          <div className="service-row-left">
+                            <span className="service-icon"><IconComp /></span>
+                            <span className="service-name">{s.name}</span>
+                          </div>
+                          <span className="service-toggle">+</span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+                <div className="card-bottom-bar">
+                  <span>MAKE BETTER DECISIONS.</span>
+                  <span>{prevPractice.footerCode}</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Active Center Card */}
+            <div className="approach-mobile-center-card" key={`mobile-card-${animKey}`}>
+              <div className="approach-mobile-paper-card active-paper">
+                <div className="card-top-bar">
+                  <span>BEDROCK STANDARD</span>
+                  <span>ISSUE {currentPractice.code}</span>
+                </div>
+                
+                <div className="card-header-block">
+                  <div className="card-big-num">{currentPractice.code}</div>
+                  <h3 className="card-heading">{currentPractice.cardHeading}</h3>
+                </div>
+
+                <div className="card-items-list">
+                  {currentPractice.services.map((item) => {
+                    const isExpanded = expandedItem === item.name;
+                    const IconComp = item.icon;
+                    return (
+                      <div 
+                        key={item.name} 
+                        className={`card-service-row ${isExpanded ? 'is-expanded' : ''}`}
+                        onClick={() => setExpandedItem(isExpanded ? null : item.name)}
+                      >
+                        <div className="service-row-main">
+                          <div className="service-row-left">
+                            <span className="service-icon"><IconComp /></span>
+                            <span className="service-name">{item.name}</span>
+                          </div>
+                          <span className="service-toggle">{isExpanded ? '−' : '+'}</span>
+                        </div>
+                        {isExpanded && (
+                          <div className="service-expanded-desc">
+                            {item.desc}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <div className="card-bottom-bar">
+                  <span>MAKE BETTER DECISIONS.</span>
+                  <span>{currentPractice.footerCode}</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Peek Next Card */}
+            <div 
+              className="approach-mobile-peek-card peek-right"
+              onClick={() => handlePracticeChange(nextIndex)}
+              role="button"
+              tabIndex={0}
+              aria-label={`Next: ${nextPractice.heading}`}
+            >
+              <div className="approach-mobile-paper-card">
+                <div className="card-top-bar">
+                  <span>BEDROCK STANDARD</span>
+                  <span>ISSUE {nextPractice.code}</span>
+                </div>
+                <div className="card-header-block">
+                  <div className="card-big-num">{nextPractice.code}</div>
+                  <h3 className="card-heading">{nextPractice.cardHeading}</h3>
+                </div>
+                <div className="card-items-list peek-items">
+                  {nextPractice.services.map((s) => {
+                    const IconComp = s.icon;
+                    return (
+                      <div key={s.name} className="card-service-row">
+                        <div className="service-row-main">
+                          <div className="service-row-left">
+                            <span className="service-icon"><IconComp /></span>
+                            <span className="service-name">{s.name}</span>
+                          </div>
+                          <span className="service-toggle">+</span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+                <div className="card-bottom-bar">
+                  <span>MAKE BETTER DECISIONS.</span>
+                  <span>{nextPractice.footerCode}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom Timeline Navigation Track */}
+        <div className="approach-mobile-timeline">
+          <div className="timeline-connector-line" />
+          <div className="timeline-nodes-row">
+            {MOBILE_PRACTICES.map((p, idx) => {
+              const isActive = activeIndex === idx;
+              return (
+                <button
+                  key={p.code}
+                  type="button"
+                  className={`timeline-node-btn ${isActive ? 'is-active' : ''}`}
+                  onClick={() => handlePracticeChange(idx)}
+                >
+                  <div className={`timeline-node-dot ${isActive ? 'dot-active' : 'dot-inactive'}`} />
+                  <span className="node-code">{p.code}</span>
+                  <span className="node-label">{p.heading}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Swipe to explore hint */}
+        <div className="approach-mobile-swipe-footer">
+          <button 
+            type="button" 
+            className="swipe-nav-arrow" 
+            onClick={() => handlePracticeChange(prevIndex)}
+            aria-label="Previous practice"
+          >
+            ←
+          </button>
+          <span className="swipe-hint-text">SWIPE TO EXPLORE</span>
+          <button 
+            type="button" 
+            className="swipe-nav-arrow" 
+            onClick={() => handlePracticeChange(nextIndex)}
+            aria-label="Next practice"
+          >
+            →
+          </button>
+        </div>
+      </section>
+    );
+  }
+
+  // Original Desktop Layout with 3D POV & Turbine dial
   return (
     <section className="np-root" id="our-method">
       {/* Header area projected onto 2D screen */}
@@ -296,7 +609,7 @@ const Approach: React.FC = () => {
         </div>
       </div>
 
-      {/* Turbine Navigation — slides in from the left */}
+      {/* Turbine Navigation — slides in from the left on desktop only */}
       <PovTitleOverlay
         className="pov-turbine-overlay"
         style={{ top: 0, left: 0, width: '100vw', height: '100vh', pointerEvents: 'none' }}

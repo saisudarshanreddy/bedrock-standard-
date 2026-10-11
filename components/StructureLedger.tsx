@@ -1,11 +1,225 @@
 'use client';
 
-import React from 'react';
+import React, { useContext } from 'react';
 import PovTitleOverlay from './PovTitleOverlay';
-
-
+import { PovContext } from './PovWorld';
 
 export default function StructureLedger() {
+  const { isMobile } = useContext(PovContext);
+
+  if (isMobile) {
+    return (
+      <div className="structure-ledger-section structure-ledger-mobile-section" id="our-outcomes">
+        <PovTitleOverlay style={{ width: '100%' }}>
+          <div className="mandate-header-row">
+            <div className="mandate-number">
+              02
+              <div className="mandate-number-dot"></div>
+            </div>
+            <div className="mandate-eyebrow">The Structure</div>
+            <h2 className="mandate-title commercial-title">
+              Commercial Structures<span className="mandate-title-dot">.</span>
+            </h2>
+            <div className="structure-intro">
+              <p>The mandate determines the structure.</p>
+              <p>Different mandates require different commercial arrangements.</p>
+              <p>The commercial structure determines how the work is paid for.</p>
+              <p className="structure-highlight">Clear terms. Aligned intent. Built to last.</p>
+            </div>
+          </div>
+        </PovTitleOverlay>
+
+        {/* Mobile Single Paper Sheet (Page 02) */}
+        <div className="mobile-ledger-container">
+          <div className="mobile-ledger-paper">
+            {/* Defs for paper texture & rings */}
+            <svg width="0" height="0" style={{ position: 'absolute' }}>
+              <defs>
+                <filter id="mPaperTexture" x="0%" y="0%" width="100%" height="100%">
+                  <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="4" seed="2" result="noise" />
+                  <feColorMatrix type="matrix" values="1 0 0 0 0  0 0.95 0 0 0  0 0.85 0 0 0  0 0 0 0.22 0" in="noise" result="coloredNoise" />
+                  <feBlend in="SourceGraphic" in2="coloredNoise" mode="multiply" />
+                </filter>
+                <linearGradient id="mRingMetal" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#2c2c2c" />
+                  <stop offset="18%" stopColor="#888888" />
+                  <stop offset="42%" stopColor="#f0f0f0" />
+                  <stop offset="55%" stopColor="#ffffff" />
+                  <stop offset="75%" stopColor="#9a9a9a" />
+                  <stop offset="100%" stopColor="#202020" />
+                </linearGradient>
+                <linearGradient id="mRingHighlight" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="white" stopOpacity="0" />
+                  <stop offset="40%" stopColor="white" stopOpacity="0.9" />
+                  <stop offset="60%" stopColor="white" stopOpacity="0.25" />
+                  <stop offset="100%" stopColor="white" stopOpacity="0" />
+                </linearGradient>
+              </defs>
+            </svg>
+
+            {/* Paper Texture SVG Overlay */}
+            <svg className="mobile-ledger-texture-svg" viewBox="0 0 400 700" preserveAspectRatio="none" aria-hidden="true">
+              <rect width="400" height="700" fill="#dacba6" filter="url(#mPaperTexture)" />
+            </svg>
+
+            {/* Paper Content */}
+            <div className="mobile-ledger-content">
+              {/* Header */}
+              <div className="mobile-ledger-header">
+                <span className="mobile-ledger-hdr-left">COMMERCIAL STRUCTURES</span>
+                <span className="mobile-ledger-hdr-right">PAYMENT MODELS</span>
+              </div>
+
+              {/* 5 Rows */}
+              <div className="mobile-ledger-list">
+                {/* 01 / FIXED FEE */}
+                <div className="mobile-ledger-row">
+                  <div className="mobile-ledger-ring" aria-hidden="true">
+                    <svg viewBox="0 0 28 34" width="28" height="34" fill="none">
+                      <ellipse cx="20" cy="17" rx="3.5" ry="9" fill="#ab9b7c" />
+                      <ellipse cx="20" cy="17" rx="2.5" ry="8" fill="#110d09" />
+                      <path d="M 1,17 C 7,7 15,8 20,17" stroke="rgba(0,0,0,0.55)" strokeWidth="5" filter="blur(1.5px)" transform="translate(1, 4)" />
+                      <path d="M 0,17 C 6,5 15,6 20,17" stroke="url(#mRingMetal)" strokeWidth="3.5" strokeLinecap="round" />
+                      <path d="M 1,15 C 6,6 14,7 19,16" stroke="url(#mRingHighlight)" strokeWidth="1.2" strokeLinecap="round" />
+                      <ellipse cx="20" cy="17" rx="1.5" ry="4" fill="rgba(0,0,0,0.6)" />
+                    </svg>
+                  </div>
+                  <div className="mobile-ledger-num">01 /</div>
+                  <div className="mobile-ledger-details">
+                    <h4 className="mobile-ledger-title">FIXED FEE</h4>
+                    <span className="mobile-ledger-sub">A DEFINED SCOPE.</span>
+                    <p className="mobile-ledger-desc">One agreed fee for the defined work.</p>
+                  </div>
+                  <div className="mobile-ledger-bullets">
+                    <ul>
+                      <li>• Scope</li>
+                      <li>• Deliverables</li>
+                      <li>• Agreed Fee</li>
+                    </ul>
+                  </div>
+                </div>
+
+                {/* 02 / RETAINER */}
+                <div className="mobile-ledger-row">
+                  <div className="mobile-ledger-ring" aria-hidden="true">
+                    <svg viewBox="0 0 28 34" width="28" height="34" fill="none">
+                      <ellipse cx="20" cy="17" rx="3.5" ry="9" fill="#ab9b7c" />
+                      <ellipse cx="20" cy="17" rx="2.5" ry="8" fill="#110d09" />
+                      <path d="M 1,17 C 7,7 15,8 20,17" stroke="rgba(0,0,0,0.55)" strokeWidth="5" filter="blur(1.5px)" transform="translate(1, 4)" />
+                      <path d="M 0,17 C 6,5 15,6 20,17" stroke="url(#mRingMetal)" strokeWidth="3.5" strokeLinecap="round" />
+                      <path d="M 1,15 C 6,6 14,7 19,16" stroke="url(#mRingHighlight)" strokeWidth="1.2" strokeLinecap="round" />
+                      <ellipse cx="20" cy="17" rx="1.5" ry="4" fill="rgba(0,0,0,0.6)" />
+                    </svg>
+                  </div>
+                  <div className="mobile-ledger-num">02 /</div>
+                  <div className="mobile-ledger-details">
+                    <h4 className="mobile-ledger-title">RETAINER</h4>
+                    <span className="mobile-ledger-sub">ONGOING INVOLVEMENT.</span>
+                    <p className="mobile-ledger-desc">A recurring fee for continued involvement.</p>
+                  </div>
+                  <div className="mobile-ledger-bullets">
+                    <ul>
+                      <li>• Ongoing Support</li>
+                      <li>• Agreed Period</li>
+                      <li>• Recurring Fee</li>
+                    </ul>
+                  </div>
+                </div>
+
+                {/* 03 / PERFORMANCE */}
+                <div className="mobile-ledger-row">
+                  <div className="mobile-ledger-ring" aria-hidden="true">
+                    <svg viewBox="0 0 28 34" width="28" height="34" fill="none">
+                      <ellipse cx="20" cy="17" rx="3.5" ry="9" fill="#ab9b7c" />
+                      <ellipse cx="20" cy="17" rx="2.5" ry="8" fill="#110d09" />
+                      <path d="M 1,17 C 7,7 15,8 20,17" stroke="rgba(0,0,0,0.55)" strokeWidth="5" filter="blur(1.5px)" transform="translate(1, 4)" />
+                      <path d="M 0,17 C 6,5 15,6 20,17" stroke="url(#mRingMetal)" strokeWidth="3.5" strokeLinecap="round" />
+                      <path d="M 1,15 C 6,6 14,7 19,16" stroke="url(#mRingHighlight)" strokeWidth="1.2" strokeLinecap="round" />
+                      <ellipse cx="20" cy="17" rx="1.5" ry="4" fill="rgba(0,0,0,0.6)" />
+                    </svg>
+                  </div>
+                  <div className="mobile-ledger-num">03 /</div>
+                  <div className="mobile-ledger-details">
+                    <h4 className="mobile-ledger-title">PERFORMANCE</h4>
+                    <span className="mobile-ledger-sub">OUTCOME ALIGNED.</span>
+                    <p className="mobile-ledger-desc">A variable component tied to agreed outcomes.</p>
+                  </div>
+                  <div className="mobile-ledger-bullets">
+                    <ul>
+                      <li>• Agreed Outcomes</li>
+                      <li>• Performance Component</li>
+                      <li>• Variable Fee</li>
+                    </ul>
+                  </div>
+                </div>
+
+                {/* 04 / EQUITY */}
+                <div className="mobile-ledger-row">
+                  <div className="mobile-ledger-ring" aria-hidden="true">
+                    <svg viewBox="0 0 28 34" width="28" height="34" fill="none">
+                      <ellipse cx="20" cy="17" rx="3.5" ry="9" fill="#ab9b7c" />
+                      <ellipse cx="20" cy="17" rx="2.5" ry="8" fill="#110d09" />
+                      <path d="M 1,17 C 7,7 15,8 20,17" stroke="rgba(0,0,0,0.55)" strokeWidth="5" filter="blur(1.5px)" transform="translate(1, 4)" />
+                      <path d="M 0,17 C 6,5 15,6 20,17" stroke="url(#mRingMetal)" strokeWidth="3.5" strokeLinecap="round" />
+                      <path d="M 1,15 C 6,6 14,7 19,16" stroke="url(#mRingHighlight)" strokeWidth="1.2" strokeLinecap="round" />
+                      <ellipse cx="20" cy="17" rx="1.5" ry="4" fill="rgba(0,0,0,0.6)" />
+                    </svg>
+                  </div>
+                  <div className="mobile-ledger-num">04 /</div>
+                  <div className="mobile-ledger-details">
+                    <h4 className="mobile-ledger-title">EQUITY</h4>
+                    <span className="mobile-ledger-sub">SHARED OWNERSHIP.</span>
+                    <p className="mobile-ledger-desc">Long-term involvement with an equity component.</p>
+                  </div>
+                  <div className="mobile-ledger-bullets">
+                    <ul>
+                      <li>• Equity Component</li>
+                      <li>• Long-term Partnership</li>
+                      <li>• Shared Ownership</li>
+                    </ul>
+                  </div>
+                </div>
+
+                {/* 05 / HYBRID */}
+                <div className="mobile-ledger-row">
+                  <div className="mobile-ledger-ring" aria-hidden="true">
+                    <svg viewBox="0 0 28 34" width="28" height="34" fill="none">
+                      <ellipse cx="20" cy="17" rx="3.5" ry="9" fill="#ab9b7c" />
+                      <ellipse cx="20" cy="17" rx="2.5" ry="8" fill="#110d09" />
+                      <path d="M 1,17 C 7,7 15,8 20,17" stroke="rgba(0,0,0,0.55)" strokeWidth="5" filter="blur(1.5px)" transform="translate(1, 4)" />
+                      <path d="M 0,17 C 6,5 15,6 20,17" stroke="url(#mRingMetal)" strokeWidth="3.5" strokeLinecap="round" />
+                      <path d="M 1,15 C 6,6 14,7 19,16" stroke="url(#mRingHighlight)" strokeWidth="1.2" strokeLinecap="round" />
+                      <ellipse cx="20" cy="17" rx="1.5" ry="4" fill="rgba(0,0,0,0.6)" />
+                    </svg>
+                  </div>
+                  <div className="mobile-ledger-num">05 /</div>
+                  <div className="mobile-ledger-details">
+                    <h4 className="mobile-ledger-title">HYBRID</h4>
+                    <span className="mobile-ledger-sub">BUILT AROUND THE MANDATE.</span>
+                    <p className="mobile-ledger-desc">A combination of structures configured for the engagement.</p>
+                  </div>
+                  <div className="mobile-ledger-bullets">
+                    <ul>
+                      <li>• Multiple Structures</li>
+                      <li>• Customised to Fit</li>
+                      <li>• Flexible Terms</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+
+              {/* Footer */}
+              <div className="mobile-ledger-footer">
+                <span className="mobile-ledger-ftr-left">BEDROCK STANDARD</span>
+                <span className="mobile-ledger-ftr-right">PAGE 02</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
           <div className="structure-ledger-section" id="our-outcomes">
             <PovTitleOverlay style={{ top: '15vh', left: '10vw' }} fadeOutStart={-3000} fadeOutEnd={-1500}>

@@ -17,13 +17,30 @@ export default function PovWorld({ children }: { children: React.ReactNode }) {
   const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
-    // Detect mobile viewport
-    const checkMobile = () => setIsMobile(window.innerWidth <= 768);
+    // Detect mobile / touch viewport
+    const checkMobile = () => {
+      const isNarrow = window.innerWidth <= 960;
+      const isTouch = (typeof window !== 'undefined' && 'ontouchstart' in window) || (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0 && window.innerWidth <= 1024);
+      setIsMobile(isNarrow || isTouch);
+    };
     checkMobile();
     window.addEventListener('resize', checkMobile);
 
+    let ticking = false;
+    let latestScrollY = 0;
     const handleScroll = () => {
-      setScrollY(window.scrollY);
+      // Mobile PovWorld uses static zPos=0 and renders native flex layout.
+      // Skipping scroll state updates avoids re-rendering the entire page on mobile scroll.
+      if (window.innerWidth <= 960) return;
+
+      latestScrollY = window.scrollY;
+      if (!ticking) {
+        requestAnimationFrame(() => {
+          setScrollY(latestScrollY);
+          ticking = false;
+        });
+        ticking = true;
+      }
     };
     window.addEventListener('scroll', handleScroll, { passive: true });
     
@@ -39,7 +56,7 @@ export default function PovWorld({ children }: { children: React.ReactNode }) {
   if (isMobile) {
     return (
       <PovContext.Provider value={{ zPos: 0, isMobile: true }}>
-        <div className="pov-mobile-container" style={{ display: 'flex', flexDirection: 'column', width: '100%', overflowX: 'hidden' }}>
+        <div className="pov-mobile-container" style={{ display: 'flex', flexDirection: 'column', width: '100%', overflowX: 'hidden', position: 'relative', zIndex: 2 }}>
           {children}
         </div>
       </PovContext.Provider>
@@ -59,7 +76,7 @@ export default function PovWorld({ children }: { children: React.ReactNode }) {
   return (
     <PovContext.Provider value={{ zPos, isMobile: false }}>
       {/* Dummy scrollable area to force the browser to have a native vertical scrollbar */}
-      <div style={{ height: `${TOTAL_SCROLL_HEIGHT}px`, width: '100%', pointerEvents: 'none' }} />
+      <div className="pov-desktop-scroll-spacer" style={{ height: `${TOTAL_SCROLL_HEIGHT}px`, width: '100%', pointerEvents: 'none' }} />
 
       {/* Fixed Viewport for 3D Scene */}
       <div className="pov-viewport">

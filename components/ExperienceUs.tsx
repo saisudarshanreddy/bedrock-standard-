@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useEffect, useRef, useState, useMemo } from 'react';
+import React, { useEffect, useRef, useState, useMemo, useContext } from 'react';
 import PovTitleOverlay from './PovTitleOverlay';
+import { PovContext } from './PovWorld';
 
 interface Slot {
   side: 'left' | 'right';
@@ -72,15 +73,20 @@ function PlayIcon() {
   return <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>;
 }
 
-function WorkPanel({ item, style, isReflection }: { item: WorkItem; style: React.CSSProperties; isReflection?: boolean }) {
+function WorkPanel({ item, style, isReflection, isMobile }: { item: WorkItem; style: React.CSSProperties; isReflection?: boolean; isMobile?: boolean }) {
   let imgStyle: React.CSSProperties | undefined = undefined;
-  if (item.id === 'img8') {
-    // "Pulling the image upward" to reveal the jewelry at the bottom of the frame
-    imgStyle = { objectPosition: 'center 75%', objectFit: 'fill' };
-  } else if (item.id === 'img6') {
-    imgStyle = { objectFit: 'fill' };
-  } else if (['img7', 'img10'].includes(item.id)) {
-    imgStyle = { objectPosition: 'center 85%' };
+  if (isMobile) {
+    // Phone version: natural portrait cover display
+    imgStyle = { objectFit: 'cover', objectPosition: 'center center' };
+  } else {
+    if (item.id === 'img8') {
+      // "Pulling the image upward" to reveal the jewelry at the bottom of the frame
+      imgStyle = { objectPosition: 'center 75%', objectFit: 'fill' };
+    } else if (item.id === 'img6') {
+      imgStyle = { objectFit: 'fill' };
+    } else if (['img7', 'img10'].includes(item.id)) {
+      imgStyle = { objectPosition: 'center 85%' };
+    }
   }
 
   return <div className={`ew-panel ew-panel--${item.tone}`} style={{ ...style, ...(isReflection ? { maskImage: 'linear-gradient(to bottom, black 0%, transparent 60%)', WebkitMaskImage: 'linear-gradient(to bottom, black 0%, transparent 60%)' } : {}) }}>{item.image ? <img src={item.image} alt={item.client} className="ew-panel-image" style={imgStyle} /> : <div className="ew-panel-placeholder"><span className="ew-panel-mark">{item.client.charAt(0)}</span></div>}<svg className="ew-panel-frame" style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: 10 }}><rect x="0" y="0" width="100%" height="100%" fill="none" stroke="rgba(255, 255, 255, 0.7)" strokeWidth="4" /></svg>{!isReflection && item.video && <span className="ew-play-badge" aria-hidden="true"><PlayIcon /></span>}<div className="ew-panel-caption">{item.description ? <p className="ew-panel-line">{item.description}</p> : <><span className="ew-panel-client">{item.client}</span><span className="ew-panel-category">{item.category}</span></>}</div></div>;
@@ -92,7 +98,12 @@ function useScrollReveal(threshold = 0.15) {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const observer = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) setVisible(true); }, { threshold, rootMargin: '0px 0px -100px 0px' });
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setVisible(entry.isIntersecting);
+      },
+      { threshold, rootMargin: '200px 0px 200px 0px' }
+    );
     observer.observe(el);
     return () => observer.unobserve(el);
   }, [threshold]);
@@ -122,6 +133,7 @@ interface Props {
 
 const ExperienceUs: React.FC<Props> = ({ wave = 'all' }) => {
   const reducedMotion = usePrefersReducedMotion();
+  const { isMobile } = useContext(PovContext);
 
   // Filter slots and work items based on the wave
   const filteredSlots = useMemo(() => {
@@ -137,8 +149,26 @@ const ExperienceUs: React.FC<Props> = ({ wave = 'all' }) => {
     return WORK;
   }, [wave]);
 
-  if (reducedMotion) {
-    return <section className="ew-root ew-root--static" id="experience-us"><div className="ew-heading"><h2 className="ew-title">Experience Us {wave === 'jewelry' ? '- Jewelry' : ''}</h2><p className="ew-tagline">A selection of what we&apos;ve brought to life.</p></div><div className="ew-static-grid">{filteredWork.map((item, i) => <RevealOnScroll key={item.id} delay={(i % 4) * 60}><WorkPanel item={item} style={{}} /></RevealOnScroll>)}</div></section>;
+  if (reducedMotion || isMobile) {
+    return (
+      <section className="ew-root ew-root--static" id={wave === 'food' ? 'experience-us' : undefined} style={{ padding: '2rem 1rem', width: '100%', boxSizing: 'border-box' }}>
+        <div className="ew-heading" style={{ position: 'relative', top: 'auto', textAlign: 'center', marginBottom: '2rem' }}>
+          <h2 className="ew-title" style={{ fontSize: 'clamp(1.8rem, 6vw, 2.5rem)', letterSpacing: '0.15em' }}>
+            {wave === 'jewelry' ? 'JEWELRY & CRAFT' : 'EXPERIENCE US'}
+          </h2>
+          <p className="ew-tagline" style={{ marginTop: '0.5rem', color: 'rgba(255,255,255,0.7)' }}>
+            {wave === 'jewelry' ? 'Precision, beauty, and timeless craft.' : 'A selection of what we’ve brought to life.'}
+          </p>
+        </div>
+        <div className="ew-static-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.75rem', maxWidth: '1100px', margin: '0 auto' }}>
+          {filteredWork.map((item, i) => (
+            <RevealOnScroll key={item.id} delay={(i % 4) * 60}>
+              <WorkPanel item={item} isMobile={isMobile} style={{ position: 'relative', width: '100%', height: 'auto', aspectRatio: '3/4', transform: 'none' }} />
+            </RevealOnScroll>
+          ))}
+        </div>
+      </section>
+    );
   }
 
   const scale = 1;

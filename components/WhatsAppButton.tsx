@@ -6,17 +6,21 @@ export default function WhatsAppButton() {
   const [isVisible, setIsVisible] = useState(true);
 
   useEffect(() => {
+    let ticking = false;
     const handleScroll = () => {
-      // Calculate how close we are to the bottom of the page
-      // TOTAL_SCROLL_HEIGHT is 90000. When we reach the bottom, the normal footer scrolls into view.
-      // Let's fade it out when we are within 1000px of the absolute bottom.
-      const scrollPosition = window.scrollY;
-      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-      
-      if (maxScroll - scrollPosition < 800) {
-        setIsVisible(false);
-      } else {
-        setIsVisible(true);
+      if (!ticking) {
+        requestAnimationFrame(() => {
+          const scrollPosition = window.scrollY;
+          const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+          
+          if (maxScroll - scrollPosition < 800) {
+            setIsVisible(false);
+          } else {
+            setIsVisible(true);
+          }
+          ticking = false;
+        });
+        ticking = true;
       }
     };
 

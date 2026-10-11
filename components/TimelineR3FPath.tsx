@@ -74,7 +74,7 @@ function GlowingRoute({ zPos }: { zPos: number }) {
 export default function TimelineR3FPath({ zPos }: { zPos: number }) {
   return (
     <div style={{ position: 'absolute', inset: 0, zIndex: 0, pointerEvents: 'none' }}>
-      <Canvas>
+      <Canvas dpr={[1, 1.5]}>
         <CameraSync />
         <GlowingRoute zPos={zPos} />
       </Canvas>

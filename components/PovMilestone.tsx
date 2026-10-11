@@ -1,9 +1,14 @@
 'use client';
 
-import React, { useContext, createContext } from 'react';
+import React, { useContext, createContext, useState, useEffect, useRef } from 'react';
 import { PovContext } from './PovWorld';
 
-export const MilestoneContext = createContext({ z: 0 });
+export interface MilestoneContextValue {
+  z: number;
+  inFrustum?: boolean;
+}
+
+export const MilestoneContext = createContext<MilestoneContextValue>({ z: 0, inFrustum: true });
 
 interface Props {
   children: React.ReactNode;
@@ -11,6 +16,62 @@ interface Props {
   y?: number;
   z: number;
   fadeOutOffset?: number;
+}
+
+// Mobile Camera Frustum Culling Wrapper
+function MobileFrustumMilestone({ children, z }: { children: React.ReactNode; z: number }) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  // Default to true on initial render so content displays instantly on mount
+  const [inFrustum, setInFrustum] = useState(true);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    // Mobile camera frustum with a 300px buffer to cull off-screen elements
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setInFrustum(entry.isIntersecting);
+      },
+      {
+        root: null,
+        rootMargin: '300px 0px 300px 0px',
+        threshold: 0,
+      }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  // When culled outside the frustum, pause any nested video decoders to save GPU & battery
+  useEffect(() => {
+    if (!containerRef.current) return;
+    const videoEl = containerRef.current.querySelector('video');
+    if (!videoEl) return;
+    if (inFrustum) {
+      videoEl.play().catch(() => {});
+    } else {
+      videoEl.pause();
+    }
+  }, [inFrustum]);
+
+  return (
+    <div
+      ref={containerRef}
+      className={`pov-milestone-mobile ${inFrustum ? 'in-frustum' : 'culled-from-frustum'}`}
+      style={{
+        position: 'relative',
+        width: '100%',
+        visibility: inFrustum ? 'visible' : 'hidden',
+        pointerEvents: inFrustum ? 'auto' : 'none',
+      }}
+    >
+      <MilestoneContext.Provider value={{ z, inFrustum }}>
+        {children}
+      </MilestoneContext.Provider>
+    </div>
+  );
 }
 
 // How far away elements appear
@@ -22,14 +83,7 @@ export default function PovMilestone({ children, x = 0, y = 0, z, fadeOutOffset 
   const { zPos, isMobile } = useContext(PovContext);
   
   if (isMobile) {
-    // Standard block stacking for mobile
-    return (
-      <div className="pov-milestone-mobile" style={{ position: 'relative', width: '100%' }}>
-        <MilestoneContext.Provider value={{ z }}>
-          {children}
-        </MilestoneContext.Provider>
-      </div>
-    );
+    return <MobileFrustumMilestone z={z}>{children}</MobileFrustumMilestone>;
   }
 
   // screenZ is the position of the milestone relative to the screen.
@@ -65,7 +119,7 @@ export default function PovMilestone({ children, x = 0, y = 0, z, fadeOutOffset 
         position: 'absolute'
       }}
     >
-      <MilestoneContext.Provider value={{ z }}>
+      <MilestoneContext.Provider value={{ z, inFrustum: isVisible }}>
         {children}
       </MilestoneContext.Provider>
     </div>

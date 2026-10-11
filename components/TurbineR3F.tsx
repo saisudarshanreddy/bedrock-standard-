@@ -255,6 +255,7 @@ export default function TurbineR3F({ activeIndex, onChange, slideProgress = 1 }:
       }}
     >
       <Canvas 
+        dpr={[1, 1.5]}
         gl={{ localClippingEnabled: true }}
         style={{ 
           position: 'absolute', 

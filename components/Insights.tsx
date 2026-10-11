@@ -1,8 +1,11 @@
 'use client';
 
-import React from 'react';
+import React, { useContext } from 'react';
+import { PovContext } from './PovWorld';
 
 const Insights: React.FC = () => {
+  const { isMobile } = useContext(PovContext);
+  if (isMobile) return null;
 
   return (
     <section className="section-block insights-section" id="insights">
