@@ -103,8 +103,8 @@ export default function GlobalLoader() {
         transform: isHiding ? 'translateY(-100vh)' : 'translateY(0)',
       }}
     >
-      {/* Grid background behind the logo */}
-      <div style={{ position: 'absolute', inset: 0, zIndex: 0 }}>
+      {/* Grid background behind the logo (desktop only to prevent duplicate sliding grid on mobile) */}
+      <div className="desktop-loader-grid" style={{ position: 'absolute', inset: 0, zIndex: 0 }}>
         <PerspectiveGrid />
       </div>
       

@@ -4162,14 +4162,14 @@ img {
     margin-bottom: 2.5rem !important;
   }
 
-  /* Flat graph paper grid background on phone */
+  /* Clean single background on phone — canvas handles the single even blueprint grid */
   .grid-background {
     background-color: #050505 !important;
-    background-image: 
-      linear-gradient(rgba(255, 255, 255, 0.065) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255, 255, 255, 0.065) 1px, transparent 1px) !important;
-    background-size: 58px 58px !important;
-    background-position: 0 0 !important;
+    background-image: none !important;
+  }
+
+  .desktop-loader-grid {
+    display: none !important;
   }
 
   /* Navbar on Mobile matching reference */

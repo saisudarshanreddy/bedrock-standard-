@@ -69,36 +69,41 @@ const PerspectiveGrid: React.FC = () => {
     ctx.clearRect(0, 0, width, height);
 
     if (isMobile) {
-      // Flat graph paper grid for phone version
-      const squareSize = 58;
+      // Divide screen width into an exact integer number of columns
+      // so every grid cell is perfectly even and symmetrical across the phone!
+      const cols = Math.max(5, Math.round(width / 56));
+      const squareSize = width / cols;
+      const rows = Math.ceil(height / squareSize);
 
       // Clean flat grid lines
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.07)';
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
       ctx.lineWidth = 1;
       ctx.beginPath();
-      for (let x = 0; x <= width; x += squareSize) {
+      for (let i = 0; i <= cols; i++) {
+        const x = Math.round(i * squareSize);
         ctx.moveTo(x, 0);
         ctx.lineTo(x, height);
       }
-      for (let y = 0; y <= height; y += squareSize) {
+      for (let j = 0; j <= rows; j++) {
+        const y = Math.round(j * squareSize);
         ctx.moveTo(0, y);
         ctx.lineTo(width, y);
       }
       ctx.stroke();
 
       // Plus '+' markers at periodic intersections like blueprint graph paper
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
       ctx.lineWidth = 1;
       const crossSize = 4;
       const plusPositions = [
-        { col: 4, row: 2 },
-        { col: 5, row: 8 },
-        { col: 1, row: 12 },
-        { col: 4, row: 14 },
+        { col: Math.min(cols - 2, 4), row: 2 },
+        { col: Math.min(cols - 1, 5), row: 8 },
+        { col: 1, row: Math.min(rows - 3, 12) },
+        { col: Math.min(cols - 2, 4), row: Math.min(rows - 2, 14) },
       ];
       plusPositions.forEach(({ col, row }) => {
-        const px = col * squareSize;
-        const py = row * squareSize;
+        const px = Math.round(col * squareSize);
+        const py = Math.round(row * squareSize);
         if (px < width && py < height) {
           ctx.beginPath();
           ctx.moveTo(px - crossSize, py);
@@ -109,21 +114,27 @@ const PerspectiveGrid: React.FC = () => {
         }
       });
 
-      // Accent purple outline boxes
-      const b1x = 4 * squareSize;
-      const b1y = 2 * squareSize;
+      // Accent purple outline boxes positioned evenly within the columns
+      const b1Col = Math.min(cols - 2, 4);
+      const b1x = Math.round(b1Col * squareSize);
+      const b1y = Math.round(2 * squareSize);
+      const b1w = Math.round((b1Col + 1) * squareSize) - b1x;
+      const b1h = Math.round(3 * squareSize) - b1y;
       ctx.strokeStyle = 'rgba(163, 144, 228, 0.35)';
       ctx.fillStyle = 'rgba(163, 144, 228, 0.04)';
       ctx.lineWidth = 1.2;
-      ctx.fillRect(b1x, b1y, squareSize, squareSize);
-      ctx.strokeRect(b1x, b1y, squareSize, squareSize);
+      ctx.fillRect(b1x, b1y, b1w, b1h);
+      ctx.strokeRect(b1x, b1y, b1w, b1h);
 
-      const b2x = 1 * squareSize;
-      const b2y = 9 * squareSize;
+      const b2Col = 1;
+      const b2x = Math.round(b2Col * squareSize);
+      const b2y = Math.round(9 * squareSize);
+      const b2w = Math.round((b2Col + 1) * squareSize) - b2x;
+      const b2h = Math.round(10 * squareSize) - b2y;
       ctx.strokeStyle = 'rgba(163, 144, 228, 0.3)';
       ctx.fillStyle = 'rgba(163, 144, 228, 0.03)';
-      ctx.fillRect(b2x, b2y, squareSize, squareSize);
-      ctx.strokeRect(b2x, b2y, squareSize, squareSize);
+      ctx.fillRect(b2x, b2y, b2w, b2h);
+      ctx.strokeRect(b2x, b2y, b2w, b2h);
 
       ctx.restore();
       return;
