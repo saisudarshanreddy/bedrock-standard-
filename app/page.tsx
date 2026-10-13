@@ -11,6 +11,7 @@ import StructureLedger from '@/components/StructureLedger';
 import PovWorld from '@/components/PovWorld';
 import PovMilestone from '@/components/PovMilestone';
 import WhatsAppButton from '@/components/WhatsAppButton';
+import CinematicFabricationVideo from '@/components/CinematicFabricationVideo';
 
 export default function Home() {
   return (
@@ -77,34 +78,7 @@ export default function Home() {
 
         {/* Experience Video Milestone */}
         <PovMilestone z={-97000}>
-          <div style={{ width: '90vw', maxWidth: '1400px', margin: '0 auto', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-            <h2 style={{
-              fontFamily: 'var(--font-display)',
-              fontSize: 'clamp(2rem, 4vw, 3rem)',
-              fontWeight: 800,
-              letterSpacing: '0.15em',
-              textTransform: 'uppercase',
-              color: 'white',
-              margin: '0 0 30px 0',
-              textAlign: 'center'
-            }}>
-              Cinematic Fabrication
-            </h2>
-            <video 
-              src="/assets/jew_vids/jew%20video.webm" 
-              autoPlay 
-              loop 
-              muted 
-              playsInline 
-              style={{ 
-                width: '100%', 
-                height: 'auto', 
-                display: 'block',
-                borderRadius: '0',
-                border: '4px solid white',
-              }} 
-            />
-          </div>
+          <CinematicFabricationVideo />
         </PovMilestone>
 
         {/* Keep this milestone on the POV optical axis: scroll advances it in Z only. */}

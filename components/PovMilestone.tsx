@@ -81,11 +81,8 @@ const FADE_DISTANCE = 2000;
 
 export default function PovMilestone({ children, x = 0, y = 0, z, fadeOutOffset = 0 }: Props) {
   const { zPos, isMobile } = useContext(PovContext);
+  const containerRef = useRef<HTMLDivElement>(null);
   
-  if (isMobile) {
-    return <MobileFrustumMilestone z={z}>{children}</MobileFrustumMilestone>;
-  }
-
   // screenZ is the position of the milestone relative to the screen.
   // When screenZ = 0, the milestone is exactly at the screen plane.
   // When screenZ < 0, it is far away (into the screen).
@@ -95,6 +92,22 @@ export default function PovMilestone({ children, x = 0, y = 0, z, fadeOutOffset 
   // It is within the visible range if it's closer than the horizon and hasn't gone too far behind us.
   const isVisible = screenZ > -VISIBLE_HORIZON && screenZ < (fadeOutOffset + 2000);
   
+  // When culled outside the visible horizon on desktop, pause any nested video decoders
+  useEffect(() => {
+    if (isMobile || !containerRef.current) return;
+    const videoEl = containerRef.current.querySelector('video');
+    if (!videoEl) return;
+    if (isVisible) {
+      videoEl.play().catch(() => {});
+    } else {
+      videoEl.pause();
+    }
+  }, [isMobile, isVisible]);
+
+  if (isMobile) {
+    return <MobileFrustumMilestone z={z}>{children}</MobileFrustumMilestone>;
+  }
+
   // Calculate opacity for a smooth fade-in effect at the horizon
   let opacity = 1;
   const fadeStart = -VISIBLE_HORIZON + FADE_DISTANCE;
@@ -108,6 +121,7 @@ export default function PovMilestone({ children, x = 0, y = 0, z, fadeOutOffset 
 
   return (
     <div 
+      ref={containerRef}
       className="pov-milestone" 
       style={{ 
         transform: `translate3d(${x}px, ${y}px, ${z}px)`,
