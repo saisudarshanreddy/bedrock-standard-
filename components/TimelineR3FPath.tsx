@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useLayoutEffect, useMemo } from 'react';
+import React, { useLayoutEffect, useMemo, useRef } from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
 import { Line } from '@react-three/drei';
 import * as THREE from 'three';
@@ -16,8 +16,8 @@ const POINTS = [
 ];
 
 function CameraSync() {
-  const { camera, size } = useThree();
-  
+  const { camera, size, invalidate } = useThree();
+
   useLayoutEffect(() => {
     // Match CSS perspective: 1500px exactly as defined in globals.css .pov-viewport
     const perspective = 1500;
@@ -27,7 +27,8 @@ function CameraSync() {
     pCam.far = 150000;
     pCam.position.set(0, 0, 0);
     pCam.updateProjectionMatrix();
-  }, [size, camera]);
+    invalidate(); // camera edits don't trigger a frame under frameloop="demand"
+  }, [size, camera, invalidate]);
 
   return null;
 }
@@ -44,8 +45,13 @@ function GlowingRoute({ zPos }: { zPos: number }) {
     routePoints.length,
     Math.ceil(((zPos - 12000) / 58000) * (routePoints.length - 1)) + 1
   ));
-  const visiblePoints = routePoints.slice(0, visiblePointCount);
-  const visibleColors = routeColors.slice(0, visiblePointCount);
+  // Reveal by limiting how many segments are drawn instead of passing sliced arrays:
+  // drei's Line disposes its material whenever its points change, which forced a
+  // shader recompile on every scroll frame. Same segments, same colors, same pixels.
+  const revealRef = useRef<React.ElementRef<typeof Line>>(null);
+  useLayoutEffect(() => {
+    if (revealRef.current) revealRef.current.geometry.instanceCount = visiblePointCount - 1;
+  });
 
   return (
     <group position={[0, 0, zPos]} visible={zPos > 12000}>
@@ -59,8 +65,9 @@ function GlowingRoute({ zPos }: { zPos: number }) {
         frustumCulled={true}
       />
       <Line
-        points={visiblePoints}
-        vertexColors={visibleColors}
+        ref={revealRef}
+        points={routePoints}
+        vertexColors={routeColors}
         lineWidth={5}
         transparent
         opacity={1}
@@ -74,7 +81,7 @@ function GlowingRoute({ zPos }: { zPos: number }) {
 export default function TimelineR3FPath({ zPos }: { zPos: number }) {
   return (
     <div style={{ position: 'absolute', inset: 0, zIndex: 0, pointerEvents: 'none' }}>
-      <Canvas dpr={[1, 1.5]}>
+      <Canvas dpr={[1, 1.5]} frameloop="demand">
         <CameraSync />
         <GlowingRoute zPos={zPos} />
       </Canvas>

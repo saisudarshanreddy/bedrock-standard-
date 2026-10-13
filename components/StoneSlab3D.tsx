@@ -9,8 +9,8 @@
  */
 
 import React, { useRef, useMemo, useState } from 'react';
-import { useFrame } from '@react-three/fiber';
-import { useGLTF, Text, useIntersect } from '@react-three/drei';
+import { useFrame, useThree } from '@react-three/fiber';
+import { useGLTF, Text } from '@react-three/drei';
 import { SkeletonUtils } from 'three-stdlib';
 import * as THREE from 'three';
 
@@ -39,9 +39,15 @@ export default function StoneSlab3D({
   const { scene } = useGLTF(GLB_URL);
   const groupRef = useRef<THREE.Group>(null);
   const [inViewport, setInViewport] = useState(false);
+  const inViewportRef = useRef(false);
+  const invalidate = useThree((s) => s.invalidate);
 
-  // useIntersect hooks into Three.js frustum culling (onBeforeRender)
-  const intersectRef = useIntersect((visible) => setInViewport(visible));
+  // Frustum check against the proxy mesh. Done here instead of drei's useIntersect,
+  // which misreads visibility under frameloop="demand" while other canvases keep
+  // the global render loop running.
+  const intersectRef = useRef<THREE.Mesh>(null);
+  const frustum = useMemo(() => new THREE.Frustum(), []);
+  const projScreen = useMemo(() => new THREE.Matrix4(), []);
 
   // Track drag state
   const isDragging = useRef(false);
@@ -49,12 +55,35 @@ export default function StoneSlab3D({
   const targetRotation = useRef({ x: 0, y: 0 });
 
   useFrame((state, delta) => {
+    const proxy = intersectRef.current;
+    if (proxy) {
+      state.camera.updateMatrixWorld();
+      projScreen.multiplyMatrices(state.camera.projectionMatrix, state.camera.matrixWorldInverse);
+      frustum.setFromProjectionMatrix(projScreen);
+      proxy.updateWorldMatrix(true, false);
+      const visible = frustum.intersectsObject(proxy);
+      if (visible !== inViewportRef.current) {
+        inViewportRef.current = visible;
+        setInViewport(visible);
+      }
+    }
+
     if (!inViewport || !groupRef.current) return;
 
     if (!isDragging.current) {
-      // Lerp back to original rotation smoothly when not dragging
-      targetRotation.current.x = THREE.MathUtils.lerp(targetRotation.current.x, 0, delta * 5);
-      targetRotation.current.y = THREE.MathUtils.lerp(targetRotation.current.y, 0, delta * 5);
+      // Lerp back to original rotation smoothly when not dragging.
+      // Delta is capped because on-demand frames report the whole idle gap as delta.
+      const t = Math.min(delta, 1 / 30) * 5;
+      targetRotation.current.x = THREE.MathUtils.lerp(targetRotation.current.x, 0, t);
+      targetRotation.current.y = THREE.MathUtils.lerp(targetRotation.current.y, 0, t);
+
+      // Keep requesting frames until the slab is back at rest
+      if (Math.abs(targetRotation.current.x) < 1e-4 && Math.abs(targetRotation.current.y) < 1e-4) {
+        targetRotation.current.x = 0;
+        targetRotation.current.y = 0;
+      } else {
+        invalidate();
+      }
     }
 
     // Apply rotation
@@ -106,8 +135,8 @@ export default function StoneSlab3D({
     <group position={position} rotation={rotation} scale={scale}>
       <group ref={groupRef} dispose={null}>
 
-        {/* Invisible dummy proxy mesh to drive useIntersect (has same approximate bounds as the slab) */}
-        {/* Must NOT be visible={false}, otherwise Three.js skips frustum culling entirely! */}
+        {/* Invisible dummy proxy mesh for the viewport check (has same approximate bounds as the slab) */}
+        {/* Also the drag hit area, so it stays visible (colorWrite off) rather than visible={false} */}
         <mesh 
           ref={intersectRef}
           onPointerDown={(e) => {
@@ -121,6 +150,7 @@ export default function StoneSlab3D({
             (e.target as HTMLElement).releasePointerCapture(e.pointerId);
             isDragging.current = false;
             document.body.style.cursor = 'grab';
+            invalidate(); // start the spring-back
           }}
           onPointerMove={(e) => {
             if (isDragging.current) {
@@ -131,6 +161,7 @@ export default function StoneSlab3D({
               targetRotation.current.x += deltaY * 0.01;
               
               previousMousePosition.current = { x: e.clientX, y: e.clientY };
+              invalidate();
             }
           }}
           onPointerOver={() => {

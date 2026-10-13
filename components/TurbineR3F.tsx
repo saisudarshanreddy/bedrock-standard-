@@ -1,8 +1,9 @@
-import React, { useState, useRef, useEffect, useMemo } from 'react';
-import { Canvas, useFrame } from '@react-three/fiber';
+import React, { useState, useRef, useEffect, useMemo, useLayoutEffect, useCallback } from 'react';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Text, OrthographicCamera } from '@react-three/drei';
 import * as THREE from 'three';
 import { PRACTICES } from './Approach';
+import SceneContextShield from './SceneContextShield';
 
 const r1 = 60;
 const r2 = 230;
@@ -44,11 +45,19 @@ function TurbineScene({ activeIndex, onChange }: { activeIndex: number, onChange
   const targetRotation = (rotationOffset * 60 - 60) * (Math.PI / 180);
   
   const groupRef = useRef<THREE.Group>(null);
-  
+  const invalidate = useThree((s) => s.invalidate);
+
   useFrame((state, delta) => {
-    if (groupRef.current) {
-      groupRef.current.rotation.z = THREE.MathUtils.damp(groupRef.current.rotation.z, targetRotation, 4, delta);
-    }
+    const group = groupRef.current;
+    if (!group || group.rotation.z === targetRotation) return;
+
+    // Delta is capped because on-demand frames report the whole idle gap as delta
+    const z = THREE.MathUtils.damp(group.rotation.z, targetRotation, 4, Math.min(delta, 1 / 30));
+    group.rotation.z = Math.abs(z - targetRotation) < 1e-4 ? targetRotation : z;
+
+    // Keep requesting frames until settled; the extra frame after snapping
+    // lets the counter-rotating text catch up
+    invalidate();
   });
 
   const sectors = useMemo(() => {
@@ -219,7 +228,35 @@ export default function TurbineR3F({ activeIndex, onChange, slideProgress = 1 }:
   // Apply an ease-out curve so the motion feels snappy and natural instead of rigidly linear.
   const easeProgress = 1 - Math.pow(1 - slideProgress, 3);
   const slideOffset = (1 - easeProgress) * -600;
-  
+
+  // Stable handler so the memoized canvas below doesn't re-render on every scroll frame
+  // (Approach passes a fresh onChange each render).
+  const onChangeRef = useRef(onChange);
+  useLayoutEffect(() => {
+    onChangeRef.current = onChange;
+  });
+  const stableOnChange = useCallback((idx: number) => onChangeRef.current(idx), []);
+
+  return (
+    <div
+      className="turbine-wrapper"
+      style={{
+        transform: `translateY(-50%) translateX(${slideOffset}px)`
+      }}
+    >
+      <TurbineCanvas activeIndex={activeIndex} onChange={stableOnChange} />
+      <div className="turbine-hint">
+        <div className="turbine-hint-icon">⟳</div>
+        ROTATE TO EXPLORE
+      </div>
+      <div className="turbine-divider" />
+    </div>
+  );
+}
+
+// Memoized: every Canvas re-render reconfigures the root and forces a redraw, so it should
+// only re-render when the active practice changes, not when the page scrolls.
+const TurbineCanvas = React.memo(function TurbineCanvas({ activeIndex, onChange }: { activeIndex: number, onChange: (idx: number) => void }) {
   const dragStartY = useRef<number | null>(null);
   const debounceTimer = useRef<NodeJS.Timeout | null>(null);
 
@@ -248,14 +285,10 @@ export default function TurbineR3F({ activeIndex, onChange, slideProgress = 1 }:
   };
 
   return (
-    <div 
-      className="turbine-wrapper"
-      style={{ 
-        transform: `translateY(-50%) translateX(${slideOffset}px)`
-      }}
-    >
-      <Canvas 
+    <SceneContextShield>
+      <Canvas
         dpr={[1, 1.5]}
+        frameloop="demand"
         gl={{ localClippingEnabled: true }}
         style={{ 
           position: 'absolute', 
@@ -282,11 +315,6 @@ export default function TurbineR3F({ activeIndex, onChange, slideProgress = 1 }:
         />
         <TurbineScene activeIndex={activeIndex} onChange={onChange} />
       </Canvas>
-      <div className="turbine-hint">
-        <div className="turbine-hint-icon">⟳</div>
-        ROTATE TO EXPLORE
-      </div>
-      <div className="turbine-divider" />
-    </div>
+    </SceneContextShield>
   );
-}
+});

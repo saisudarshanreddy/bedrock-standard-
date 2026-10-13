@@ -1,11 +1,45 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useContext } from 'react';
-import { Canvas } from '@react-three/fiber';
+import { Canvas, useThree } from '@react-three/fiber';
 import { Grid } from '@react-three/drei';
 import PovTitleOverlay from './PovTitleOverlay';
 import TurbineR3F from './TurbineR3F';
 import { PovContext } from './PovWorld';
+import SceneContextShield from './SceneContextShield';
+
+// drei's Grid reads its world matrix in useFrame, which is only up to date from
+// the second frame on. Under frameloop="demand", request that second frame on mount.
+function SettleGridFrames() {
+  const invalidate = useThree((s) => s.invalidate);
+  useEffect(() => {
+    invalidate(2);
+  }, [invalidate]);
+  return null;
+}
+
+// Memoized so scroll-driven re-renders of Approach (PovContext) don't re-render the Canvas,
+// which would reconfigure the root and force a redraw on every scroll frame.
+const MethodGridCanvas = React.memo(function MethodGridCanvas() {
+  return (
+    <SceneContextShield>
+      <Canvas frameloop="demand" style={{ position: 'absolute', inset: 0, zIndex: -1 }} camera={{ position: [0, 0, 1500], fov: 45 }}>
+        <SettleGridFrames />
+        <ambientLight intensity={0.5} />
+        <Grid
+          position={[0, -400, 0]}
+          args={[2000, 2000]}
+          cellSize={50}
+          cellThickness={1}
+          cellColor="#ffffff"
+          sectionColor="#ffffff"
+          fadeDistance={2000}
+          infiniteGrid
+        />
+      </Canvas>
+    </SceneContextShield>
+  );
+});
 
 export const PRACTICES = [
   {
@@ -522,19 +556,7 @@ const Approach: React.FC = () => {
 
       {/* 3D Scene with fanned newspaper cards */}
       <div className="np-scene" style={{ pointerEvents: 'auto' }}>
-        <Canvas style={{ position: 'absolute', inset: 0, zIndex: -1 }} camera={{ position: [0, 0, 1500], fov: 45 }}>
-          <ambientLight intensity={0.5} />
-          <Grid
-            position={[0, -400, 0]}
-            args={[2000, 2000]}
-            cellSize={50}
-            cellThickness={1}
-            cellColor="#ffffff"
-            sectionColor="#ffffff"
-            fadeDistance={2000}
-            infiniteGrid
-          />
-        </Canvas>
+        <MethodGridCanvas />
 
         <div className="np-fan" key={animKey}>
           {active.cards.map((card, i) => {

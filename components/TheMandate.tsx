@@ -6,6 +6,7 @@ import { Environment } from '@react-three/drei';
 import PovTitleOverlay from './PovTitleOverlay';
 import StoneSlab3D from './StoneSlab3D';
 import { PovContext } from './PovWorld';
+import SceneContextShield from './SceneContextShield';
 
 export default function TheMandate() {
   const { isMobile } = useContext(PovContext);
@@ -227,81 +228,91 @@ export default function TheMandate() {
       */}
       <PovTitleOverlay style={{ top: 0, left: 0, width: '100vw', height: '100vh', pointerEvents: 'none' }}>
         <div style={{ position: 'absolute', width: '100vw', height: '100vh', left: '50%', top: '50%', transform: 'translate(-50%, -50%)', zIndex: 10, pointerEvents: 'auto' }}>
-          <Canvas shadows dpr={[1, 1.5]} style={{ position: 'absolute', inset: 0, zIndex: -1 }} camera={{ position: [0, 0, 10], fov: 42 }}>
-          {/* Enhanced Ambient Lighting and Environment for Occlusion */}
-          <ambientLight intensity={0.4} color="#ffe8d6" />
-          <Environment preset="city" />
-
-          {/* Strong Directional Light (Sharp shadows to bring out texture) */}
-          <directionalLight
-            position={[20, 20, 15]}
-            intensity={3.5}
-            color="#ffe5cc"
-            castShadow
-            shadow-bias={-0.0005}
-            shadow-mapSize={[2048, 2048]}
-          />
-
-          {/* Subtle Rim/Top Light */}
-          <spotLight
-            position={[0, 20, -10]}
-            intensity={2.0}
-            color="#b3d4ff"
-            angle={0.6}
-            penumbra={0.8}
-            castShadow
-          />
-
-          {/* Gentle Fill Light (Straight-on to lift front shadows) */}
-          <directionalLight
-            position={[0, 5, 20]}
-            intensity={0.15}
-            color="#ffebdb"
-          />
-
-          <Suspense fallback={null}>
-            <group position={[0, 0, 0]} scale={[0.8, 0.8, 0.8]}>
-              <StoneSlab3D
-                position={[-4.2, 0, 0]}
-                rotation={[0, 0, 0]}
-                scale={0.014}
-                number="01"
-                title="ADVISORY"
-                description={"A decision before\na commitment."}
-                iconType="compass"
-              />
-              <StoneSlab3D
-                position={[-1.4, 0, 0]}
-                rotation={[0, 0, 0]}
-                scale={0.014}
-                number="02"
-                title="PROJECT"
-                description={"A defined\nmandate."}
-                iconType="cube"
-              />
-              <StoneSlab3D
-                position={[1.4, 0, 0]}
-                rotation={[0, 0, 0]}
-                scale={0.014}
-                number="03"
-                title="PARTNERSHIP"
-                description={"An ongoing\npresence."}
-                iconType="venn"
-              />
-              <StoneSlab3D
-                position={[4.2, 0, 0]}
-                rotation={[0, 0, 0]}
-                scale={0.014}
-                number="04"
-                title="VENTURE"
-                description={"Something worth\nbuilding together."}
-                iconType="arrow"
-              />
-            </group>
-          </Suspense>
-        </Canvas>
+          <MandateCanvas />
       </div>
       </PovTitleOverlay>
     </div>
   );
 }
+
+// Memoized so scroll-driven re-renders of TheMandate (PovContext) do not re-render the
+// Canvas: every Canvas re-render reconfigures the root and forces a redraw of all four slabs.
+const MandateCanvas = React.memo(function MandateCanvas() {
+  return (
+    <SceneContextShield>
+      <Canvas shadows dpr={[1, 1.5]} frameloop="demand" style={{ position: 'absolute', inset: 0, zIndex: -1 }} camera={{ position: [0, 0, 10], fov: 42 }}>
+      {/* Enhanced Ambient Lighting and Environment for Occlusion */}
+      <ambientLight intensity={0.4} color="#ffe8d6" />
+      <Environment preset="city" />
+
+      {/* Strong Directional Light (Sharp shadows to bring out texture) */}
+      <directionalLight
+        position={[20, 20, 15]}
+        intensity={3.5}
+        color="#ffe5cc"
+        castShadow
+        shadow-bias={-0.0005}
+        shadow-mapSize={[2048, 2048]}
+      />
+
+      {/* Subtle Rim/Top Light */}
+      <spotLight
+        position={[0, 20, -10]}
+        intensity={2.0}
+        color="#b3d4ff"
+        angle={0.6}
+        penumbra={0.8}
+        castShadow
+      />
+
+      {/* Gentle Fill Light (Straight-on to lift front shadows) */}
+      <directionalLight
+        position={[0, 5, 20]}
+        intensity={0.15}
+        color="#ffebdb"
+      />
+
+      <Suspense fallback={null}>
+        <group position={[0, 0, 0]} scale={[0.8, 0.8, 0.8]}>
+          <StoneSlab3D
+            position={[-4.2, 0, 0]}
+            rotation={[0, 0, 0]}
+            scale={0.014}
+            number="01"
+            title="ADVISORY"
+            description={"A decision before\na commitment."}
+            iconType="compass"
+          />
+          <StoneSlab3D
+            position={[-1.4, 0, 0]}
+            rotation={[0, 0, 0]}
+            scale={0.014}
+            number="02"
+            title="PROJECT"
+            description={"A defined\nmandate."}
+            iconType="cube"
+          />
+          <StoneSlab3D
+            position={[1.4, 0, 0]}
+            rotation={[0, 0, 0]}
+            scale={0.014}
+            number="03"
+            title="PARTNERSHIP"
+            description={"An ongoing\npresence."}
+            iconType="venn"
+          />
+          <StoneSlab3D
+            position={[4.2, 0, 0]}
+            rotation={[0, 0, 0]}
+            scale={0.014}
+            number="04"
+            title="VENTURE"
+            description={"Something worth\nbuilding together."}
+            iconType="arrow"
+          />
+        </group>
+      </Suspense>
+      </Canvas>
+    </SceneContextShield>
+  );
+});
